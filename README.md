@@ -8,6 +8,8 @@ the native MEGA65 target.
 
 - [Oscar64 examples](docs/SAMPLES.md) covers 68 original examples with native ports and checks.
 - [OscarTutorials](tutorials/README.md) builds 96 lessons (101 source files) for BASIC 65.
+- [Native MEGA65 programs](native/README.md) provides complete C/C++ sources for lessons and examples,
+  with both original MEGA65 programs and the Oscar64 ports.
 - [MEGA65 Showcase](showcase/README.md) includes Prism Forge and 12 other programs. Lessons cover
   VIC-IV graphics, sprites, compositing, stereo SID, Audio DMA, DMAgic, 45GS02 and FAT32.
 

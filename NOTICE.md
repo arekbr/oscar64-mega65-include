@@ -13,8 +13,10 @@ Both upstream projects are maintained by
 See the pinned license files for
 [Oscar64](https://github.com/drmortalwombat/oscar64/blob/156307c3e6433839858feae59dea9dac400720bf/LICENSE)
 and [OscarTutorials](https://github.com/drmortalwombat/OscarTutorials/blob/a8ec7255f53c8040c875c2058d76128707b8ce31/LICENSE).
-The submodules preserve the upstream sources, assets and credits. Each build
-applies its patches in a separate output directory.
+The submodules preserve the upstream sources, assets and credits. The
+complete adaptations under [native/ports](native/README.md) come from
+the same two revisions and retain their upstream source and license
+notices. The programs under `native/original` were written for MEGA65.
 
 `tests/fetch_references.py` obtains the register references from the
 [MEGA65 core](https://github.com/MEGA65/mega65-core),

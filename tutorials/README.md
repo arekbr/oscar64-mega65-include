@@ -2,17 +2,20 @@
 
 All 96 numbered lessons and their 101 C/C++ source files are taken from the
 pinned [OscarTutorials revision a8ec725](https://github.com/drmortalwombat/OscarTutorials/tree/a8ec7255f53c8040c875c2058d76128707b8ce31).
-The build applies the lesson patches to an output-directory copy. Originals
-and embedded assets are read from the pinned checkout. The ports use native
+The patch build applies the lesson patches to an output-directory copy.
+Embedded assets are read from the pinned checkout. The ports use native
 Oscar64 PRGs that load at `$2001` and start through BASIC 65. Lessons that take
 ownership of VIC-IV or the raster IRQ run until reset.
+
+[Browse the complete MEGA65 lesson sources](../native/ports/tutorials/source).
+The build can use these files directly with `--native-sources`.
 
 ## Build and run
 
 ```sh
 git submodule update --init upstream/OscarTutorials
 export OSCAR64=/path/to/oscar64
-python3 tutorials/build.py upstream/OscarTutorials /path/to/prgs
+python3 tutorials/build.py upstream/OscarTutorials /path/to/prgs --native-sources
 ```
 
 The compiler needs its matching runtime includes. The tested toolchain is

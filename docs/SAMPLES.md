@@ -1,5 +1,7 @@
 # Pokrycie przykładów Oscar64 na MEGA65
 
+[Pełne źródła przykładów MEGA65](../native/ports/examples/README.md)
+
 Każdy przykład jest próbą uzasadniającą zakres `include/mega65`. Punktem
 odniesienia jest katalog `samples` z rewizji `156307c` Oscar64. Próby
 uruchomieniowe korzystają z Xemu `40dfef0` i BASIC 65 V920413. Pokrycie
