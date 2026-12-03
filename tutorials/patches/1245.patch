@@ -1,0 +1,130 @@
+--- a/scrollhsegmentupdate.c
++++ b/scrollhsegmentupdate.c
+@@ -1,12 +1,10 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/joystick.h>
++#include "native.h"
+ #include <string.h>
+ #include <conio.h>
+ 
+ // Global memory regions
+-char * const CharMap = (char *)0xd000;
+-char * const ColorMap = (char *)0xd800;
++char * const CharMap = (char *)LESSON_FONT;
++char * const ColorMap = (char *)LESSON_COLOR;
+ 
+ // Two screens for double buffering
+ char * const Screen0 = (char *)0xc000;
+@@ -40,12 +38,10 @@
+ void display_init(void)
+ {
+ 	// Copy charrom to have some charsets
+-	mmap_set(MMAP_CHAR_ROM);
+-	memcpy(CharMap, CharMap, 2048);
+-	mmap_set(MMAP_NO_BASIC);
++	dma_memory_copy_rom((word)CharMap, LESSON_ROM_FONT, 2048);
+ 
+ 	// Clear screen
+-	memset(ColorMap, VCOL_LT_BLUE, 1000);
++	memset(ColorMap, LESSON_LT_BLUE, 1000);
+ 	memset(Screen0, 160, 1000);
+ 	memset(Screen1, 160, 1000);
+ 
+@@ -98,8 +94,8 @@
+ 	xf = 0;
+ 	xp = 0;
+ 	si = 0;
+-	vic_setmode(VICM_TEXT, Screen, CharMap);
+-	vic.ctrl2 = xf;
++	lesson_text((word)Screen, (word)CharMap, false);
++	lesson_scroll_x(xf);
+ }
+ 
+ void scroll_flip(void)
+@@ -108,13 +104,13 @@
+ 	si = 1 - si;
+ 	Back = Screen;
+ 	Screen = Screens[si];
+-	vic_setmode(VICM_TEXT, Screen, CharMap);
++	lesson_text((word)Screen, (word)CharMap, false);
+ }
+ 
+ // Scroll one pixel to the right
+ void scroll_right(void)
+ {
+-	vic.color_border++;
++	vic4.color_border++;
+ 
+ 	// Update three more rows to the left
+ 	char y0 = xf * 3, y1 = y0 + 3;
+@@ -125,10 +121,10 @@
+ 		// Add new column to the left from the level data
+ 		Back[40 * y + 0] = LevelMap[y][(xp - 1) & 63];
+ 	}
+-	vic.color_border--;
++	vic4.color_border--;
+ 
+ 	// Wait for display bottom before changing screen parameters
+-	vic_waitBottom();
++	lesson_wait_bottom();
+ 
+ 	// Scroll one pixel to the right
+ 	xf = (xf + 1) & 7;
+@@ -140,14 +136,14 @@
+ 		xp = (xp - 1) & 63;
+ 	}
+ 	// Update scroll register
+-	vic.ctrl2 = xf;
++	lesson_scroll_x(xf);
+ }
+ 
+ // Scroll one pixel to the left
+ void scroll_left(void)
+ {
+ 	// Wait for display bottom before changing screen parameters
+-	vic_waitBottom();
++	lesson_wait_bottom();
+ 
+ 	// Scroll one pixel to the left
+ 	xf = (xf - 1) & 7;
+@@ -159,9 +155,9 @@
+ 		xp = (xp + 1) & 63;
+ 	}
+ 	// Update scroll register
+-	vic.ctrl2 = xf;
++	lesson_scroll_x(xf);
+ 
+-	vic.color_border++;
++	vic4.color_border++;
+ 
+ 	// Update three more rows to the right
+ 	char y0 = xf * 3, y1 = y0 + 3;
+@@ -172,22 +168,22 @@
+ 		// Add new column to the right from the level data
+ 		Back[40 * y + 39] = LevelMap[y][(xp + 40) & 63];
+ 	}
+-	vic.color_border--;
++	vic4.color_border--;
+ }
+ 
+ int main(void)
+ {
+-	mmap_trampoline();
++	lesson_begin();
+ 
+ 	display_init();
+ 
+ 	for(;;)
+ 	{
+-		joy_poll(0);
++		struct LessonJoystick joystick = lesson_joystick();
+ 
+-		if (joyx[0] > 0)
++		if (joystick.x > 0)
+ 			scroll_left();
+-		else if (joyx[0] < 0)
++		else if (joystick.x < 0)
+ 			scroll_right();
+ 	}
+ 	return 0;

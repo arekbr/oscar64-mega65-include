@@ -1,0 +1,27 @@
+--- a/labyrinth.c
++++ b/labyrinth.c
+@@ -1,8 +1,9 @@
++#include "native.h"
+ #include <stdlib.h>
+ #include <string.h>
+ #include <conio.h>
+ 
+-char * const maze_grid = (char*)0x0400;
++char * const maze_grid = (char*)LESSON_SCREEN;
+ 
+ void maze_border(char fill, char border)
+ {
+@@ -106,11 +107,12 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 
+ 	while (true)
+ 	{
+ 		maze_build();
+-		getch();
++		lesson_key();
+ 	}
+ 
+ 	return 0;

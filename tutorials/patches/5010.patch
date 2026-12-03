@@ -1,0 +1,60 @@
+--- a/vectoranimxordelay.cpp
++++ b/vectoranimxordelay.cpp
+@@ -1,12 +1,12 @@
+-#include <c64/memmap.h>
+-#include <c64/vic.h>
++#include "native.h"
++#include <mega65/bitmap.h>
+ #include <gfx/bitmap.h>
+ #include <math.h>
+ #include <fixmath.h>
+ #include <string.h>
+ 
+ // Display buffer
+-char * const Color = (char *)0xd000;
++char * const Color = (char *)LESSON_SCREEN;
+ char * const Hires = (char *)0xe000;
+ 
+ // Bitmap for display screen
+@@ -16,20 +16,19 @@
+ void init(void)
+ {
+ 	// Prepare IRQ trampoline, so we can use the RAM under the kernal
+-	mmap_trampoline();
++
+ 
+ 	// Switch to RAM to init bitmap and screen
+-	mmap_set(MMAP_RAM);
++
+ 
+ 	memset(Color, 0x01, 1000);
+ 	memset(Hires, 0x00, 8000);
+ 
+-	mmap_set(MMAP_NO_ROM);
+ 
+ 	// Set hires bitmap mode
+-	vic_setmode(VICM_HIRES, Color, Hires);
++	video_bitmap_set((word)Color, (word)Hires, 0, false);
+ 
+-	vic.color_border = VCOL_WHITE;
++	vic4.color_border = LESSON_WHITE;
+ 
+ 	bm_init(&Screen, Hires, 40, 25);	
+ }
+@@ -86,6 +85,7 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	init();
+ 
+ 	// Five star uses 10 vertices, we need two of them for the delay
+@@ -109,7 +109,7 @@
+ 			}
+ 
+ 			// Wait a frame
+-			vic_waitFrame();
++			m65_raster_wait_frame();
+ 			
+ 			clear = true;
+ 		}

@@ -1,0 +1,28 @@
+--- tunnel.c
++++ tunnel.c
+@@ -1,2 +1 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "scroll_demo.h"
+@@ -7,2 +6,2 @@
+-#define screen ((byte *)0x0400)
+-#define color ((byte *)0xd800)
++#define screen ((byte *)SCROLL_SCREEN)
++#define color ((byte *)SCROLL_COLOR)
+@@ -179,0 +179,3 @@
++	if (!scroll_demo_init(false))
++		return 1;
++
+@@ -185,2 +187,2 @@
+-	vic.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_back = 0;
++	vic4.color_border = 0;
+@@ -231,2 +233,2 @@
+-		vic_waitTop();
+-		vic_waitBottom();
++		scroll_wait_top();
++		scroll_wait_bottom();
+@@ -235 +237 @@
+-		vic.ctrl2 = (7 - (xpos >> 2)) & 7;
++		scroll_fine_x((7 - (xpos >> 2)) & 7);

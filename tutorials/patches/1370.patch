@@ -1,0 +1,62 @@
+--- a/animatedsprite.c
++++ b/animatedsprite.c
+@@ -1,5 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
++#include "native.h"
+ #include <string.h>
+ 
+ // Four sprite images with the animation frames of
+@@ -98,23 +97,22 @@
+ };
+ 
+ // Screen memory
+-char * const Screen = (char *)0x0400;
+ 
+ // Sprite memory, unused if our program is not too large
+-char * const Sprite = (char *)0x3f00;
++char * const Sprite = (char *)LESSON_SPRITE_RAM;
+ 
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	// Copy sprite image into VIC available area
+ 	memcpy(Sprite, SpriteImage, 256);
+ 
+ 	// Initialize sprite data structures
+-	spr_init(Screen);
+ 
+ 	// Set sprites on screen
+ 	for(char i=0; i<8; i++)
+-		spr_set(i, true, 30 + 20 * i, 60 + 20 * i, (unsigned)Sprite / 64, i + 7, false, false, false);
++		lesson_sprite_set(i, true, 30 + 20 * i, 60 + 20 * i, (unsigned)Sprite / 64, i + 7, false, false, false);
+ 
+ 	char y = 0;
+ 	while (true)
+@@ -123,7 +121,7 @@
+ 		for(char i=0; i<8; i++)
+ 		{
+ 			// Move them into new position
+-			spr_move(i, 30 + 20 * i, 60 + 20 * i + y);
++			m65_sprite_move(i, 30 + 20 * i, 60 + 20 * i + y);
+ 			
+ 			// Advance animation frame every four video frames, 
+ 			// animation has a cycle of four
+@@ -131,14 +129,14 @@
+ 			char frame = ((y >> 2) + i) & 3;
+ 
+ 			// Set mew animation frame
+-			spr_image(i, (unsigned)Sprite / 64 + frame);
++			lesson_sprite_image(i, (unsigned)Sprite / 64 + frame);
+ 		}
+ 
+ 		// Move sprites down
+ 		y++;
+ 
+ 		// Wait for next video frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

@@ -1,0 +1,176 @@
+--- a/scrolltileset.c
++++ b/scrolltileset.c
+@@ -1,7 +1,6 @@
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+ #include <oscar.h>
+ #include <conio.h>
+ 
+@@ -9,10 +8,10 @@
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xd000;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // The charpad resource in lz compression, without the need
+ // for binary export
+@@ -139,30 +138,28 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
+ 
+ 	// Swap in all RAM
+-	mmap_set(MMAP_RAM);
+ 
+ 	oscar_expand_lzo(Charset, PipeFont);
+ 
+ 	// Swap ROM back in
+-	mmap_set(MMAP_ROM);
+ 
+ 	// Clear screen, prepare color area for multicolor
+-	memset(Color, VCOL_BLUE + 8, 1000);
++	memset(Color, LESSON_BLUE + 8, 1000);
+ 	memset(Screen, 0, 1000);
+ 
+ 	// Background and border black
+-	vic.color_border = VCOL_MED_GREY;
+-	vic.color_back = VCOL_MED_GREY;
+-	vic.color_back1 = VCOL_BLACK;
+-	vic.color_back2 = VCOL_WHITE;
++	vic4.color_border = LESSON_MED_GREY;
++	vic4.color_back = LESSON_MED_GREY;
++	vic4.color_back1 = LESSON_BLACK;
++	vic4.color_back2 = LESSON_WHITE;
+ 
+ 	// Set VIC to show custom screen with custom charset and multicolor
+-	vic_setmode(VICM_TEXT_MC, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, true);
+ 
+ 	// Position in pixel
+ 	unsigned ix = 0, iy = 0;
+@@ -174,13 +171,13 @@
+ 	signed char vx = 1, vy = 0;
+ 
+ 	// Initial fine scroll values
+-	vic.ctrl1 = VIC_CTRL1_DEN | ((iy & 7) ^ 7);
+-	vic.ctrl2 = ((ix & 7) ^ 7) | VIC_CTRL2_MCM;
++	lesson_scroll_y(((iy & 7) ^ 7));
++	lesson_scroll_x(((ix & 7) ^ 7));
+ 
+ 	for(;;)
+ 	{
+ 		// Check if user pressed key
+-		char ch = getchx();
++		char ch = lesson_getchx();
+ 
+ 		// Set direction based on input
+ 		switch (ch)
+@@ -200,7 +197,7 @@
+ 		}
+ 
+ 		// Wait for raster to reach bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		if (vx < 0)
+ 		{
+@@ -208,7 +205,7 @@
+ 			if (ix > 0)
+ 			{
+ 				ix--;
+-				vic.ctrl2 = ((ix & 7) ^ 7) | VIC_CTRL2_MCM;
++				lesson_scroll_x(((ix & 7) ^ 7));
+ 
+ 				if ((ix & 7) == 7)
+ 				{
+@@ -218,7 +215,7 @@
+ 					fill_column(0, ix >> 3, iy >> 3);
+ 				}
+ 				else
+-					vic_waitTop();
++					lesson_wait_top();
+ 			}
+ 		}
+ 		else if (vx > 0)
+@@ -227,19 +224,19 @@
+ 			if (ix < 6 * 4 * 8)
+ 			{
+ 				ix++;
+-				vic.ctrl2 = ((ix & 7) ^ 7) | VIC_CTRL2_MCM;
++				lesson_scroll_x(((ix & 7) ^ 7));
+ 
+ 				if ((ix & 7) == 0)
+ 				{
+ 					// Scroll by char
+ 					scroll_left();
+ 					// Fill new column
+-					vic.color_border++;
++					vic4.color_border++;
+ 					fill_column(39, (ix >> 3) + 39, iy >> 3);
+-					vic.color_border--;
+-				}
+-				else
+-					vic_waitTop();
++					vic4.color_border--;
++				}
++				else
++					lesson_wait_top();
+ 			}
+ 		}
+ 		else if (vy < 0)
+@@ -248,7 +245,7 @@
+ 			if (iy > 0)
+ 			{
+ 				iy--;
+-				vic.ctrl1 = VIC_CTRL1_DEN | ((iy & 7) ^ 7);
++				lesson_scroll_y(((iy & 7) ^ 7));
+ 
+ 				if ((iy & 7) == 7)
+ 				{
+@@ -258,7 +255,7 @@
+ 					fill_line(0, ix >> 3, iy >> 3);
+ 				}
+ 				else
+-					vic_waitTop();
++					lesson_wait_top();
+ 			}
+ 		}
+ 		else if (vy > 0)
+@@ -267,19 +264,19 @@
+ 			if (iy < 10 * 4 * 8)
+ 			{
+ 				iy++;
+-				vic.ctrl1 = VIC_CTRL1_DEN | ((iy & 7) ^ 7);
++				lesson_scroll_y(((iy & 7) ^ 7));
+ 
+ 				if ((iy & 7) == 0)
+ 				{
+ 					// Scroll by char
+ 					scroll_up();
+ 					// Fill new row
+-					vic.color_border++;
++					vic4.color_border++;
+ 					fill_line(24, ix >> 3, (iy >> 3) + 24);
+-					vic.color_border--;
+-				}
+-				else
+-					vic_waitTop();
++					vic4.color_border--;
++				}
++				else
++					lesson_wait_top();
+ 			}
+ 		}
+ 	}

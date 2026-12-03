@@ -1,0 +1,25 @@
+--- a/inlaylevels.c
++++ b/inlaylevels.c
+@@ -1,3 +1,5 @@
++#include <mega65/io.h>
++#include <mega65/vic4.h>
+ #include <oscar.h>
+ #include <stdio.h>
+ 
+@@ -70,6 +72,9 @@
+ 
+ int main(void)
+ {
++	io_select_mega65();
++	byte old_banking = vic4.ctrl_a;
++	vic4.ctrl_a &= ~VIC3_CTRLA_ROMC;
+ 	// Loop over all levels
+ 	for(char i=0; i<4; i++)
+ 	{
+@@ -79,5 +84,6 @@
+ 		// Call the entry function of the level
+ 		levels[i].entry();
+ 	}
++	vic4.ctrl_a = old_banking;
+ 	return 0;
+ }

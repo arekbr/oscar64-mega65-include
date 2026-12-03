@@ -1,0 +1,22 @@
+source	profile	oracle	runner
+samples/fractals/mbfixed.c	native	fixed-point escape bands and paired raster colors	tests/samples/graphics/run.sh
+samples/fractals/mbhires.c	native	independent Mandelbrot escape samples and 320x200 pixels	tests/samples/graphics/run.sh
+samples/fractals/mbmulti.c	native	floating-point escape bands and paired raster colors	tests/samples/graphics/run.sh
+samples/fractals/mbmulti3d.c	native	lit projected Mandelbrot relief with clear horizon	tests/samples/graphics/run.sh
+samples/fractals/mbtext.c	native	all 1000 escape counts and solid text-cell pixels	tests/samples/graphics/run.sh
+samples/fractals/mbzoom.c	native	keyboard zoom changes the original color map	tests/samples/graphics/run.sh
+samples/hires/bitblit.c	native	eleven raster operations in their original tiles	tests/samples/graphics/run.sh
+samples/hires/cube3d.c	native	two frames of the fixed-point rotating cube	tests/samples/graphics/run.sh
+samples/hires/fractaltree.c	native	recursive branching and attached vertical trunk	tests/samples/graphics/run.sh
+samples/hires/func3d.c	native	projected, depth-sorted and shaded function surface	tests/samples/graphics/run.sh
+samples/hires/lines.c	native	original four-sided line pattern in every quadrant	tests/samples/graphics/run.sh
+samples/hires/polygon.c	native	filled and outlined polygon scene	tests/samples/graphics/run.sh
+samples/hires/qsort.c	native	shuffled bars become all 160 ordered heights	tests/samples/graphics/run.sh
+samples/hires/splitscreen.c	native	live PAL bitmap/text raster split and typed circle coordinates	tests/samples/graphics/run.sh
+samples/hiresmc/floodfill.c	native	seed pixels change to flood-fill colors	tests/samples/graphics/run.sh
+samples/hiresmc/func3d.c	native	projected function surface with multicolor shading	tests/samples/graphics/run.sh
+samples/hiresmc/paint.c	native	keyboard color select and brush stamp with VIC-IV cursor	tests/samples/graphics/run.sh
+samples/hiresmc/polygon.c	native	filled polygons display all four bitmap colors	tests/samples/graphics/run.sh
+samples/particles/fireworks_hires.c	native	nonempty particle frames from updates 40 and 100	tests/samples/graphics/run.sh
+samples/particles/fireworks_ptr.c	native	pointer-based particle frames from updates 40 and 100	tests/samples/graphics/run.sh
+samples/particles/fireworks_stripe.c	native	striped particle frames from updates 40 and 100	tests/samples/graphics/run.sh

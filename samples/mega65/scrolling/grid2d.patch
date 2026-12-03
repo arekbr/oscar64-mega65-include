@@ -1,0 +1,78 @@
+--- grid2d.c
++++ grid2d.c
+@@ -1,2 +1 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "scroll_demo.h"
+@@ -5 +3,0 @@
+-#include <c64/rasterirq.h>
+@@ -8,2 +6,2 @@
+-#define screen ((byte *)0x0400)
+-#define color ((byte *)0xd800)
++#define screen ((byte *)SCROLL_SCREEN)
++#define color ((byte *)SCROLL_COLOR)
+@@ -179,4 +176,0 @@
+-// Raster IRQs for split screen
+-
+-RIRQCode	blank, scroll, bottom;
+-
+@@ -184,0 +179,6 @@
++	if (!scroll_demo_init(false))
++		return 1;
++	// Keep the first five character rows outside the moving playfield.
++	if (!m65_scroll_window(80, SCROLL_TOP + 5 * 16, SCROLL_BOTTOM))
++		return 1;
++
+@@ -193,27 +192,0 @@
+-
+-	vic.color_border = 0;
+-
+-	// Setup split screen
+-	rirq_init(true);
+-
+-	// Blank display after top section
+-	rirq_build(&blank, 1);
+-	rirq_write(&blank, 0, &vic.ctrl1, 0);
+-	rirq_set(0, 46 + 5 * 8, &blank);
+-
+-	// Setup scrolling area
+-	rirq_build(&scroll, 3);
+-	rirq_delay(&scroll, 10);
+-	rirq_write(&scroll, 1, &vic.ctrl1, VIC_CTRL1_DEN);
+-	rirq_write(&scroll, 2, &vic.ctrl2, 0);
+-	rirq_set(1, 54 + 5 * 8, &scroll);
+-
+-	// Wait for bottom of screen
+-	rirq_build(&bottom, 2);
+-	rirq_write(&bottom, 0, &vic.ctrl1, VIC_CTRL1_DEN | VIC_CTRL1_RSEL);
+-	rirq_write(&bottom, 1, &vic.ctrl2, VIC_CTRL2_CSEL);
+-	rirq_set(2, 250, &bottom);
+-
+-	rirq_sort();
+-
+-	rirq_start();
+@@ -228,17 +201,4 @@
+-		// Wait for next raster
+-		vic.color_border++;
+-		rirq_wait();
+-		vic.color_border--;
+-
+-		// Update vertical scroll position
+-		rirq_data(&blank, 0, ((7 - ry) & 7) | VIC_CTRL1_DEN | VIC_CTRL1_BMM | VIC_CTRL1_ECM);
+-
+-		// Dynamic wait based on vertical scroll position to counter bad lines
+-		if ((ry & 7) == 0)
+-			rirq_data(&scroll, 0,  4);
+-		else
+-			rirq_data(&scroll, 0, 10);
+-
+-		// Update vertical and horizontal scroll position
+-		rirq_data(&scroll, 1, ((7 - ry) & 7) | VIC_CTRL1_DEN);
+-		rirq_data(&scroll, 2, (7 - rx) & 7);
++		// Apply the fine position in blanking. The fixed border crops the playfield.
++		scroll_wait_bottom();
++		scroll_fine_x((7 - rx) & 7);
++		scroll_fine_y((7 - ry) & 7);
+@@ -247,0 +208,2 @@
++
++		scroll_wait_top();

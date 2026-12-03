@@ -1,0 +1,156 @@
+--- hscrollshmup.c
++++ hscrollshmup.c
+@@ -1,19 +1,19 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/sprites.h>
+-#include <c64/joystick.h>
+-#include <c64/cia.h>
+-#include <c64/rasterirq.h>
++#include "game_native.h"
++#include <mega65/raster_schedule.h>
++#include <mega65/sid.h>
++
++#pragma region(main, 0x2080, GAME_SCREEN, , , {code, data, bss, heap, stack})
++
+ #include <audio/sidfx.h>
+ #include <string.h>
+ #include <stdlib.h>
+ 
+ // Graphics areas in bank 3
+-byte * const Screen = (byte *)0xc800;
+-byte * const Font = (byte *)0xe000;
+-byte * const TextFont = (byte *)0xe800;
++byte * const Screen = (byte *)GAME_SCREEN;
++byte * const Font = (byte *)GAME_FONT;
++byte * const TextFont = (byte *)0xa800;
+ byte * const Color = (byte *)0xd800;
+-byte * const Sprites = (byte *)0xd000;
++byte * const Sprites = (byte *)0xb000;
+ 
+ // Character set for scrolling background
+ char charset[2048] = {
+@@ -57,7 +57,31 @@
+ #pragma align(xcollision, 256)
+ 
+ // Raster interrupts
+-RIRQCode	bottom, top;
++static struct M65RasterWrite versions[2][4] = {
++	{ { &vic4.charptr_hi, 0xa0 }, { &vic4.ctrl2, 0x10 },
++	  { (volatile byte *)(GAME_FONT + 248 * 8 + 2), 0xff }, { &vic4.color_back, VCOL_WHITE } },
++	{ { &vic4.charptr_hi, 0xa0 }, { &vic4.ctrl2, 0x10 },
++	  { (volatile byte *)(GAME_FONT + 248 * 8 + 2), 0xff }, { &vic4.color_back, VCOL_WHITE } },
++};
++static const struct M65RasterWrite status_line[] = {
++	{ &vic4.charptr_hi, 0xa8 }, { &vic4.ctrl2, 0 }, { &vic4.color_back, VCOL_YELLOW },
++};
++static const struct M65RasterEvent display[2][2] = {
++	{ { 58, versions[0], 4 }, { 250, status_line, 3 } },
++	{ { 58, versions[1], 4 }, { 250, status_line, 3 } },
++};
++static byte active_display;
++
++// Called after crossing line 106, after the previous frame has adopted
++// its pending table. The other table is then safe to edit in RAM.
++static void queue_scroll(byte fine)
++{
++	byte next = active_display ^ 1;
++	versions[next][1].value = 0x10 | fine;
++	versions[next][2].value = ~(1 << fine);
++	if (m65_raster_schedule_queue(display[next], 2))
++		active_display = next;
++}
+ 
+ // List of enemies
+ struct Enemy
+@@ -545,17 +569,14 @@
+ //	vic.color_border++;
+ 
+ 	// Wait for the raster to be below the first tile row
+-	vic_waitTop();
+-	while (vic.raster < 106)
+-		;
++	game_wait_line(106);
+ //	vic.color_border--;
+ 
+ 	// Pixel scroll offset
+ 	char	xs = 7 - (x & 7);
+ 
+ 	// Update raster IRQ for next screen
+-	rirq_data(&top, 1, VIC_CTRL2_MCM | xs);
+-	rirq_data(&top, 2, ~(1 << xs));
++	queue_scroll(xs);
+ 
+ 	// Character position
+ 	x >>= 3;
+@@ -1092,12 +1113,9 @@
+ 
+ int main(void)
+ {
+-	cia_init();
+-
+-	mmap_trampoline();
+-
+-	// Install character set
+-	mmap_set(MMAP_RAM);
++	game_begin_machine();
++
++	// Install character sets in visible native RAM.
+ 	memcpy(Font, charset, 2048);
+ 	memcpy(TextFont, tcharset, 2048);
+ 
+@@ -1105,39 +1123,17 @@
+ 	memset(dp, 0xff, 8);
+ 
+ 	memcpy(Sprites, spriteset, 4096);
+-	mmap_set(MMAP_NO_ROM);
+ 
+ 	// bring tiles into better addressed format
+ 	tiles_unpack();
+ 
+ 	// Switch screen
+-	vic_setmode(VICM_TEXT_MC, Screen, Font);
+-
+-	spr_init(Screen);
+-
+-	// initialize raster IRQ
+-	rirq_init(true);
+-
+-	// Set scroll offset and star at top of screen
+-	rirq_build(&top, 4);
+-	rirq_write(&top, 0, &vic.memptr, (((unsigned)Screen >> 6) & 0xf0) | (((unsigned)Font >> 10) & 0x0e));
+-	rirq_write(&top, 1, &vic.ctrl2, VIC_CTRL2_MCM);
+-	rirq_write(&top, 2, Font + 248 * 8 + 2, 0xff);
+-	rirq_write(&top, 3, &vic.color_back, VCOL_WHITE);
+-	rirq_set(0, 58, &top);
+-
+-	// Switch to text mode for status line and poll joystick at bottom
+-	rirq_build(&bottom, 3);
+-	rirq_write(&bottom, 0, &vic.memptr, (((unsigned)Screen >> 6) & 0xf0) | (((unsigned)TextFont >> 10) & 0x0e));
+-	rirq_write(&bottom, 1, &vic.ctrl2, 0);
+-	rirq_write(&bottom, 2, &vic.color_back, VCOL_YELLOW);
+-	rirq_set(1, 250, &bottom);
+-
+-	// sort the raster IRQs
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
++	game_text((word)Screen, (word)Font, true);
++	game_sprites((word)Sprites, 64);
++
++	if (!m65_raster_schedule_start(display[0], 2))
++		return 1;
++	__asm volatile { cli }
+ 
+ 	// Change colors
+ 	vic.color_border = VCOL_BLACK;
+@@ -1157,7 +1153,7 @@
+ 	sidfx_init();
+ 
+ 	// Full volume
+-	sid.fmodevol = 15;
++	sid1.fmodevol = 15;
+ 
+ 	// Init status line
+ 	status_init();

@@ -1,0 +1,99 @@
+--- connectfour.c
++++ connectfour.c
+@@ -1,12 +1,9 @@
+-#include <c64/joystick.h>
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
+-#include <c64/memmap.h>
+-#include <c64/rasterirq.h>
+-#include <c64/sid.h>
+-#include <c64/charwin.h>
+-#include <c64/types.h>
+-#include <conio.h>
++#include "game_native.h"
++#include "game_charwin.h"
++#include <mega65/sid.h>
++
++#pragma region(main, 0x2080, GAME_SCREEN, , , {code, data, bss, heap, stack})
++
+ #include <string.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+@@ -23,10 +20,10 @@
+ 
+ // Address ov video data
+ 
+-byte * const Screen = (byte *)0xc800;
+-byte * const Font = (byte *)0xd000;
++byte * const Screen = (byte *)GAME_SCREEN;
++byte * const Font = (byte *)GAME_FONT;
+ byte * const Color = (byte *)0xd800;
+-byte * const Sprites = (byte *)0xd800;
++byte * const Sprites = (byte *)0xa800;
+ 
+ // Values for player 1 pieces and player 2 pieces.
+ // The values 1 and 5 are selected so that the sum of the
+@@ -202,7 +199,7 @@
+ 
+ 		// Move sprite and wait for display
+ 		spr_move(0, ix, aiy >> 4);
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ }
+ 
+@@ -228,7 +225,7 @@
+ 		// Eight frames for movement
+ 		for(int i=1; i<=8; i++)
+ 		{
+-			vic_waitFrame();
++			m65_raster_wait_frame();
+ 			// Move sprite along path
+ 			spr_move(0, (ix * (8 - i) + tx * i) >> 3, iy);
+ 		}
+@@ -682,10 +679,9 @@
+ 		cx = TheGame.posx;
+ 
+ 		// Check for key pressed
+-		if (kbhit())
+-		{
+-			// Get key
+-			char	ch = getch();	
++		byte ch = controls_key_read();
++		if (ch)
++		{
+ 
+ 			// Numbers 1 to 7 drop immediate
+ 			if (ch >= '1' && ch <= '7')
+@@ -771,18 +767,16 @@
+ 
+ int main(void)
+ {
+-	mmap_trampoline();
++	game_begin_machine();
+ 
+ 	// Install character set
+-	mmap_set(MMAP_RAM);
+ 	memcpy(Font, charset, 2048);
+ 	memcpy(Sprites, spriteset, 256);
+-	mmap_set(MMAP_NO_BASIC);
+ 
+ 	// Switch screen
+-	vic_setmode(VICM_TEXT_MC, Screen, Font);
+-
+-	spr_init(Screen);
++	game_text((word)Screen, (word)Font, true);
++
++	game_sprites((word)Sprites, 96);
+ 
+ 	// Change colors
+ 	vic.color_border = VCOL_BLUE;
+@@ -811,7 +805,7 @@
+ 	for(;;)		
+ 	{
+ 		game_loop();
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}	
+ 
+ 

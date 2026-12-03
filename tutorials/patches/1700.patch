@@ -1,0 +1,131 @@
+--- a/spritemuxbands.c
++++ b/spritemuxbands.c
+@@ -1,7 +1,5 @@
+-#include <c64/vic.h>
+-#include <c64/rasterirq.h>
+-#include <c64/memmap.h>
+-#include <c64/sprites.h>
++#define LESSON_SPRITE_TABLE 0xa800
++#include "raster.h"
+ #include <string.h>
+ #include <oscar.h>
+ 
+@@ -13,52 +11,51 @@
+ // Screen memory
+ char * const Screen = (char *)0xc000;
+ 
+-char * const Font = (char *)0xd000;
++char * const Font = (char *)LESSON_FONT;
+ 
+-char * const Sprite = (char *)0xe000;
++char * const Sprite = (char *)LESSON_SPRITE_RAM;
+ 
+ static const char sintab[] = 
+ 	{10, 12, 14, 16, 17, 18, 19, 20, 20, 20, 19, 18, 17, 16, 14, 12, 10, 8, 6, 4, 3, 2, 1, 0, 0, 0, 1, 2, 3, 4, 6, 8};
+ 	
+ 
+-RIRQCode	*	rirq_bands[4];
++struct LessonRasterCode	*	rirq_bands[4];
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	// Ensure bank safety
+-	mmap_trampoline();
++
+ 
+ 	// Copy char ROM into RAM
+-	mmap_set(MMAP_CHAR_ROM);
+-	memcpy(Font, Font, 2048);
++
++	dma_memory_copy_rom((word)Font, LESSON_ROM_FONT, 2048);
+ 
+ 	// Expand sprite images
+-	mmap_set(MMAP_RAM);
++
+ 	oscar_expand_lzo(Sprite, SpriteImage);
+ 
+-	mmap_set(MMAP_ROM);
+ 
+ 	// Init sprite system
+-	spr_init(Screen);
+ 
+ 	// Move VIC into bank 0xc000 to 0xffff
+-	vic_setmode(VICM_TEXT, Screen, Font);
++	lesson_text((word)Screen, (word)Font, false);
+ 
+ 	// Clear screen
+ 	memset(Screen, ' ', 1000);
+ 
+ 	// Setup colors
+-	vic.color_border = VCOL_MED_GREY;
+-	vic.color_back = VCOL_MED_GREY;
+-	vic.spr_mcolor0 = VCOL_BLACK;
+-	vic.spr_mcolor1 = VCOL_WHITE;
++	vic4.color_border = LESSON_MED_GREY;
++	vic4.color_back = LESSON_MED_GREY;
++	vic4.spr_mcolor0 = LESSON_BLACK;
++	vic4.spr_mcolor1 = LESSON_WHITE;
+ 
+ 	// Init sprites
+ 	for(int i=0; i<8; i++)
+-		spr_set(i, true, 24 + 36 * i, 50, 128 + i, VCOL_PURPLE, true, false, false);
++		lesson_sprite_set(i, true, 24 + 36 * i, 50, LESSON_SPRITE_RAM / 64 + i, LESSON_PURPLE, true, false, false);
+ 
+ 	// Init the raster IRQ system to use the kernal iterrupt vector
+-	rirq_init_kernal();
++
+ 
+ 	// We use four bands
+ 	char ypos[4];
+@@ -69,40 +66,40 @@
+ 		ypos[i] = 50 + 50 * i;
+ 
+ 		// Build raster interrupt code for sprite band
+-		rirq_bands[i] = rirq_alloc(16 + 2);
++		rirq_bands[i] = lesson_raster_alloc(16 + 2);
+ 
+ 		// Change background color to indicate band start
+-		rirq_write(rirq_bands[i], 0, &vic.color_back, VCOL_GREEN + i);
+-		rirq_write(rirq_bands[i], 1, &vic.color_border, VCOL_GREEN + i);
++		lesson_raster_write(rirq_bands[i], 0, &vic4.color_back, LESSON_GREEN + i);
++		lesson_raster_write(rirq_bands[i], 1, &vic4.color_border, LESSON_GREEN + i);
+ 
+ 		// Change vertical position and image for all eight sprites
+ 		for(char j=0; j<8; j++)
+ 		{
+-			rirq_write(rirq_bands[i], j +  2, &vic.spr_pos[j].y, ypos[i]);
+-			rirq_write(rirq_bands[i], j + 10, Screen + 0x3f8 + j, 128 + 8 * i + j);
++			lesson_raster_write(rirq_bands[i], j +  2, &vic4.spr_pos[j].y, ypos[i]);
++			lesson_raster_write(rirq_bands[i], j + 10, (volatile byte *)LESSON_SPRITE_TABLE + 2 * j, (byte)(LESSON_SPRITE_RAM / 64 + 8 * i + j));
+ 		}
+ 
+ 		// Put the raster interrupt code at raster slightly above the sprite position
+-		rirq_set(i, ypos[i] - 5, rirq_bands[i]);
++		lesson_raster_set(i, ypos[i] - 5, rirq_bands[i]);
+ 	}
+ 
+ 	// Prepare the raster IRQ order
+-	rirq_sort();
++	lesson_raster_sort();
+ 
+ 	// start raster IRQ processing
+-	rirq_start();
++	lesson_raster_start();
+ 
+ 	// Do some animation
+ 	char t = 0;
+ 	for(;;)
+ 	{		
+ 		// Wait one frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 
+ 		// Modify y position of sprites using a sine table
+ 		for(char i=0; i<4; i++)
+ 			for(char j=0; j<8; j++)
+-				rirq_data(rirq_bands[i], j + 2, ypos[i] + sintab[(t + 8 * i + 4 * j) & 31]);
++				lesson_raster_data(rirq_bands[i], j + 2, ypos[i] + sintab[(t + 8 * i + 4 * j) & 31]);
+ 
+ 		// Next frame
+ 		t++;

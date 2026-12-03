@@ -1,0 +1,33 @@
+--- a/resregion.c
++++ b/resregion.c
+@@ -1,5 +1,4 @@
+-#include <c64/memmap.h>
+-#include <c64/vic.h>
++#include "native.h"
+ #include <string.h>
+ 
+ // Prepare a secion for the SID file
+@@ -66,10 +65,12 @@
+ int main(void)
+ {
+ 	// Map in the RAM underneath the BASIC rom
+-	mmap_set(MMAP_NO_BASIC);
++	m65_take_machine();
++	vic4.ctrl_c |= VIC4_CTRLC_VFAST;
+ 
+ 	// Switch to screen and font data
+-	vic_setmode(VICM_TEXT, Screen, Font);
++	lesson_text((word)Screen, (word)Font, false);
++	memset((byte *)LESSON_COLOR, 1, 1000);
+ 
+ 	// Clear screen
+ 	memset(Screen, ' ', 1000);
+@@ -85,7 +86,7 @@
+ 		music_play();
+ 
+ 		// Wait for the next frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

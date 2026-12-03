@@ -1,0 +1,120 @@
+--- a/parallaxhscroll.c
++++ b/parallaxhscroll.c
+@@ -1,9 +1,8 @@
+-#include <c64/vic.h>
+-#include <c64/rasterirq.h>
++#include "raster.h"
+ #include <string.h>
+ 
+-char * const Screen = (char *)0x0400;
+-char * const Color = (char *)0xd800;
++char * const Screen = (char *)LESSON_SCREEN;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // Seven lines of mountains, split into three region, 1 line, 2 lines and 4 lines which
+ // will be scrolled independently
+@@ -37,7 +36,7 @@
+ unsigned sx0, sx1, sx2;
+ 
+ // Raster IRQs for the four zones (three parallax and one above)
+-RIRQCode	scroll_rirq[4];
++struct LessonRasterCode	scroll_rirq[4];
+ 
+ void para_draws(void)
+ {
+@@ -57,51 +56,53 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
++	m65_scroll_window(96, 98, 498);
+ 	// Init the raster IRQ system to use the kernal iterrupt vector
+-	rirq_init_kernal();
++
+ 
+ 	// Upper scroll area
+-	rirq_build(scroll_rirq + 0, 2);
++	lesson_raster_build(scroll_rirq + 0, 2);
+ 	// Change control register two with this IRQ
+-	rirq_write(scroll_rirq + 0, 0, &vic.ctrl2, VIC_CTRL2_CSEL);
+-	rirq_write(scroll_rirq + 0, 1, &vic.color_back, VCOL_BLUE);
++	lesson_raster_write(scroll_rirq + 0, 0, &vic4.textxpos_lo, 80);
++	lesson_raster_write(scroll_rirq + 0, 1, &vic4.color_back, LESSON_BLUE);
+ 	// Put it above the top of the screen 
+-	rirq_set(0, 40, scroll_rirq + 0);
++	lesson_raster_set(0, 40, scroll_rirq + 0);
+ 
+ 	// Upper scroll area
+-	rirq_build(scroll_rirq + 1, 3);
+-	rirq_delay(scroll_rirq + 1, 11);
++	lesson_raster_build(scroll_rirq + 1, 3);
++
+ 	// Change control register two with this IRQ
+-	rirq_write(scroll_rirq + 1, 1, &vic.ctrl2, 0);
+-	rirq_write(scroll_rirq + 1, 2, &vic.color_back, VCOL_WHITE);
++	lesson_raster_write(scroll_rirq + 1, 1, &vic4.textxpos_lo, 80);
++	lesson_raster_write(scroll_rirq + 1, 2, &vic4.color_back, LESSON_WHITE);
+ 	// Put it above the top of the screen 
+-	rirq_set(1, 49 + 18 * 8, scroll_rirq + 1);
++	lesson_raster_set(1, 49 + 18 * 8, scroll_rirq + 1);
+ 
+ 	// Upper scroll area
+-	rirq_build(scroll_rirq + 2, 3);
+-	rirq_delay(scroll_rirq + 2, 11);
++	lesson_raster_build(scroll_rirq + 2, 3);
++
+ 	// Change control register two with this IRQ
+-	rirq_write(scroll_rirq + 2, 1, &vic.ctrl2, 0);
+-	rirq_write(scroll_rirq + 2, 2, &vic.color_back, VCOL_MED_GREY);
++	lesson_raster_write(scroll_rirq + 2, 1, &vic4.textxpos_lo, 80);
++	lesson_raster_write(scroll_rirq + 2, 2, &vic4.color_back, LESSON_MED_GREY);
+ 	// Put it above the top of the screen 
+-	rirq_set(2, 49 + 19 * 8, scroll_rirq + 2);
++	lesson_raster_set(2, 49 + 19 * 8, scroll_rirq + 2);
+ 
+ 	// Upper scroll area
+-	rirq_build(scroll_rirq + 3, 1);
++	lesson_raster_build(scroll_rirq + 3, 1);
+ 	// Change control register two with this IRQ
+-	rirq_write(scroll_rirq + 3, 0, &vic.ctrl2, 0);
++	lesson_raster_write(scroll_rirq + 3, 0, &vic4.textxpos_lo, 80);
+ 	// Put it above the top of the screen 
+-	rirq_set(3, 50 + 21 * 8, scroll_rirq + 3);
++	lesson_raster_set(3, 50 + 21 * 8, scroll_rirq + 3);
+ 
+ 	// sort the raster IRQs
+-	rirq_sort();
++	lesson_raster_sort();
+ 
+ 	// start raster IRQ processing
+-	rirq_start();
++	lesson_raster_start();
+ 
+ 	// Set color cells for mountains
+-	memset(Color + 18 * 40, VCOL_LT_GREY, 40 * 3);
+-	memset(Color + 21 * 40, VCOL_DARK_GREY, 40 * 4);
++	memset(Color + 18 * 40, LESSON_LT_GREY, 40 * 3);
++	memset(Color + 21 * 40, LESSON_DARK_GREY, 40 * 4);
+ 
+ 	// Counter to slow down farther regions
+ 	char t = 0;
+@@ -123,15 +124,15 @@
+ 		if (sx2 >= 40 * 8) sx2 -= 40 * 8;
+ 
+ 		// Update scroll registers in raster irq list
+-		rirq_data(scroll_rirq + 1, 1, sx0 & 7);
+-		rirq_data(scroll_rirq + 2, 1, sx1 & 7);
+-		rirq_data(scroll_rirq + 3, 0, sx2 & 7);
++		lesson_raster_data(scroll_rirq + 1, 1, 80 + 2 * (sx0 & 7));
++		lesson_raster_data(scroll_rirq + 2, 1, 80 + 2 * (sx1 & 7));
++		lesson_raster_data(scroll_rirq + 3, 0, 80 + 2 * (sx2 & 7));
+ 
+ 		// Draw parallax background
+ 		para_draws();
+ 
+ 		// Wait for next frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 
+ 		t++;
+ 	}

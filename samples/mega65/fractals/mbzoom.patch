@@ -1,0 +1,71 @@
+--- mbzoom.c
++++ mbzoom.c
+@@ -1,8 +1,7 @@
+ #include <string.h>
+-#include <conio.h>
++#include "bitmap_demo.h"
+-#include <c64/vic.h>
+ 
+-#define Screen	((char *)0x0400)
++#define Screen	((char *)0x4000)
+ #define Color	((char *)0xd800)
+ 
+ // Lookup table for squares from 0..255
+@@ -238,6 +237,9 @@
+ 
+ int main(void)
+ {
++	static const struct M65TextLayout layout = {0x4000UL, 0, 40, 40, 25, 0};
++	demo_begin();
++	video_text_set(&layout);
+ 	// Initialize square table
+ 	for(unsigned i=0; i<256; i++)
+ 	{
+@@ -247,7 +249,7 @@
+ 	}
+ 
+ 	// Clear screen
+-	memset(Screen, 160, 1024);
++	memset(Screen, 160, 1000);
+ 
+ 	// Start coordinates in float
+ 	float cx = -0.4;
+@@ -261,11 +263,14 @@
+ 
+ 	// Initial image
+ 	fill_image(cix, ciy, cis);
++	demo_mark(0x31);
+ 
+ 	for(;;)
+ 	{
+ 		// Wait for keypress
+-		char ch = getch();
++		byte ch = demo_key();
++		if (ch >= 'a' && ch <= 'z')
++			ch &= 0xdf;
+ 
+ 		switch (ch)
+ 		{
+@@ -292,18 +297,20 @@
+ 		case '+':
+ 			cix += 20 * cis;
+ 			ciy += 12 * cis;
+-			cis = cis * 2 / 3;
++			if (cis > 1) cis = cis * 2 / 3;
+ 			cix -= 20 * cis;
+ 			ciy -= 12 * cis;
+ 			fill_image(cix, ciy, cis);
++			demo_mark(0x32);
+ 			break;
+ 		case '-':
+ 			cix += 20 * cis;
+ 			ciy += 12 * cis;
+-			cis = cis * 3 / 2;
++			if (cis < 1024) cis = cis * 3 / 2;
+ 			cix -= 20 * cis;
+ 			ciy -= 12 * cis;
+ 			fill_image(cix, ciy, cis);
++			demo_mark(0x32);
+ 			break;
+ 		}
+ 	}

@@ -1,0 +1,53 @@
+--- floodfill.c
++++ floodfill.c
+@@ -1,2 +1 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+@@ -9,3 +8 @@
+-#pragma region(main, 0x0a00, 0xc800, , , {code, data, bss, heap, stack} )
+-
+-#define Color1	((char *)0xc800)
++#define Color1	((char *)0x8400)
+@@ -13 +10 @@
+-#define Hires	((char *)0xe000)
++#define Hires	((char *)0xa000)
+@@ -19 +16 @@
+-	mmap_trampoline();
++	demo_begin();
+@@ -21,3 +18 @@
+-	vic_setmode(VICM_HIRES_MC, Color1, Hires);
+-
+-	mmap_set(MMAP_NO_ROM);
++	video_bitmap_set((word)Color1, (word)Hires, 0, true);
+@@ -25,2 +20,2 @@
+-	vic.color_back = VCOL_BLACK;
++	vic4.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_border = VCOL_BLACK;
+@@ -33,6 +28,7 @@
+ 
+ 	ClipRect	scr = { 0, 0, 320, 200 };
+ 
++	byte phase = 0;
+ 	for(;;)
+ 	{
+ 		for(int i=0; i<20; i++)
+@@ -43,13 +39,12 @@
+ 		{
+ 			bmmc_circle_fill(&sbm, &scr, rand() % 320, rand() % 200, 5 + rand() % 40, MixedColors[0][0]);
+ 		}
++		if (phase == 0) demo_checkpoint(0x31);
+ 		bmmc_flood_fill(&sbm, &scr, 210, 100, 2);
++		if (phase == 0) demo_checkpoint(0x32);
+ 		bmmc_flood_fill(&sbm, &scr, 60, 140, 3);
++		if (phase == 0) demo_checkpoint(0x33);
++		phase = 1;
+ 	}
+ 
+-	mmap_set(MMAP_ROM);
+-
+-	getch();
+-
+-	return 0;
+ }

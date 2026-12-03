@@ -1,0 +1,114 @@
+--- a/parallax2dscroll.c
++++ b/parallax2dscroll.c
+@@ -1,6 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/joystick.h>
++#include "native.h"
+ #include <oscar.h>
+ #include <string.h>
+ 
+@@ -8,10 +6,10 @@
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xc800;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // The charpad resource in lz compression, without the need
+ // for binary export
+@@ -39,7 +37,7 @@
+ 	const char * mp3 = mp2 + 80;
+ 	const char * mp4 = mp3 + 80;
+ 
+-	vic.color_border++;
++	vic4.color_border++;
+ 
+ 	// Unroll the outer loop as well
+ 	#pragma unroll(full)
+@@ -63,7 +61,7 @@
+ 		mp3 += 400;
+ 		mp4 += 400;
+ 	}
+-	vic.color_border--;
++	vic4.color_border--;
+ }
+ 
+ // Four Versions of the 8 chars that are used for the parallax
+@@ -72,15 +70,15 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
+ 
+ 	// Expand charset
+ 	oscar_expand_lzo(Charset, IslandFont);
+ 
+ 	// Clear screen, prepare color area for multicolor
+-	memset(Color, VCOL_WHITE + 8, 1000);
++	memset(Color, LESSON_WHITE + 8, 1000);
+ 	memset(Screen, 0, 1000);
+ 
+ 	// We have two sets of background 2x2 chars, one with and
+@@ -107,13 +105,13 @@
+ 	}
+ 
+ 	// Background and border colors
+-	vic.color_border = VCOL_LT_BLUE;
+-	vic.color_back = VCOL_LT_BLUE;
+-	vic.color_back1 = VCOL_BLACK;
+-	vic.color_back2 = VCOL_MED_GREY;
++	vic4.color_border = LESSON_LT_BLUE;
++	vic4.color_back = LESSON_LT_BLUE;
++	vic4.color_back1 = LESSON_BLACK;
++	vic4.color_back2 = LESSON_MED_GREY;
+ 
+ 	// Set VIC to show custom screen with custom charset and multicolor
+-	vic_setmode(VICM_TEXT_MC, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, true);
+ 
+ 	// Copy initial screen
+ 	copy_screen(0, 0);
+@@ -127,13 +125,13 @@
+ 	for(;;)
+ 	{
+ 		// Read joystick
+-		joy_poll(0);
++		struct LessonJoystick joystick = lesson_joystick();
+ 
+ 		// Apply friction
+ 		vx -= (vx + 4) >> 3; vy -= (vy + 4) >> 3;
+ 
+ 		// Accelerate according to user input
+-		vx += 16 * joyx[0]; vy += 16 * joyy[0];
++		vx += 16 * joystick.x; vy += 16 * joystick.y;
+ 
+ 		// Integrate velocity
+ 		sx += vx; sy += vy;
+@@ -151,7 +149,7 @@
+ 		}
+ 
+ 		// Wait for bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Scroll position in full pixel
+ 		int 	px = sx >> 3, py = sy >> 3;
+@@ -179,8 +177,8 @@
+ 		}
+ 		
+ 		// Set scroll registers
+-		vic.ctrl1 = VIC_CTRL1_DEN | ((py & 7) ^ 7);
+-		vic.ctrl2 = VIC_CTRL2_MCM | ((px & 7) ^ 7);
++		lesson_scroll_y(((py & 7) ^ 7));
++		lesson_scroll_x(((px & 7) ^ 7));
+ 
+ 		// Copy screen
+ 		copy_screen(px >> 3, py >> 3);

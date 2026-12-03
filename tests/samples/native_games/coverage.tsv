@@ -1,0 +1,7 @@
+source	profile	oracle	runner
+samples/games/connectfour.c	native	Key 4 stores first move in column 4 and its board glyph and color appear in the native frame	tests/samples/native_games/run.py
+samples/games/hscrollshmup.c	native	Joystick moves the ship down while the native raster split and tile map advance; original sprites and fonts match Chip RAM	tests/samples/native_games/run.py
+samples/games/lander.c	native	Right thrust moves the native PTR16 lander sprite and its original sprite data and gameplay pixels are present	tests/samples/native_games/run.py
+samples/games/maze3d.c	native	Joystick turns the camera and changes room tiles; native raster IRQ advances and custom font and maze pixels are present	tests/samples/native_games/run.py
+samples/games/missile.c	native	Level one runs with native bitmap/text raster split; joystick moves visible crosshair with the original sprite data	tests/samples/native_games/run.py
+samples/games/snake.c	native	Joystick turns the snake downward; body glyph and pixels appear at the matching native screen position	tests/samples/native_games/run.py

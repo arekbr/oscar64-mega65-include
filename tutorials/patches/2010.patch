@@ -1,0 +1,73 @@
+--- a/sidmusicirq.c
++++ b/sidmusicirq.c
+@@ -1,7 +1,4 @@
+-#include <c64/memmap.h>
+-#include <c64/vic.h>
+-#include <c64/rasterirq.h>
+-#include <stdio.h>
++#include "native.h"
+ 
+ // Prepare a secion for the SID file
+ #pragma section( music, 0)
+@@ -47,43 +44,32 @@
+ 	}
+ }
+ 
+-__interrupt void music_irq(void)
++__hwinterrupt void music_irq(void)
+ {
+-	vic.color_border++;
++	m65_raster_irq_ack();
++	vic4.color_border++;
+ 	music_play();
+-	vic.color_border--;
++	vic4.color_border--;
+ }
+-
+-RIRQCode	music_rirq;
+ 
+ int main(void)
+ {
+ 	// Map in the RAM underneath the BASIC rom
+-	mmap_set(MMAP_NO_BASIC);
++	m65_take_machine();
++	vic4.ctrl_c |= VIC4_CTRLC_VFAST;
+ 
+-	// Init the raster IRQ system to use the kernal iterrupt vector
+-	rirq_init_kernal();
++	// Run the original SID player from a native raster IRQ.
++	music_init(0);
++	m65_irq_vector_write((word)music_irq);
++	m65_raster_irq_arm(250);
++	__asm { cli }
+ 
+-	// Start playback of subtune 0
+-	music_init(0);
+-
+-	// Init the music interrupt on raster line 250
+-	rirq_build(&music_rirq, 1);
+-	rirq_call(&music_rirq, 0, music_irq);
+-	rirq_set(0, 250, &music_rirq);
+-
+-	// Prepare the raster IRQ order
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
+-
+-	// Do something to show that the music plays without
+-	// main thread pumping
+-	for(;;)
+-	{
+-		printf("HELLO WORLD ");
+-	}
+-
++	// Keep writing to the VIC-IV screen while the IRQ plays the tune.
++	lesson_text(LESSON_SCREEN, LESSON_ROM_FONT, false);
++	memset((byte *)LESSON_COLOR, 1, 1000);
++	static const char message[] = S"HELLO WORLD ";
++	for (;;)
++		for (word i = 0; i < 1000; ++i)
++			((volatile char *)LESSON_SCREEN)[i] = message[i % (sizeof(message) - 1)];
+ 	return 0;
+ }

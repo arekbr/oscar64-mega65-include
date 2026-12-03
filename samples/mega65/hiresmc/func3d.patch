@@ -1,0 +1,114 @@
+--- func3d.c
++++ func3d.c
+@@ -1,2 +1,2 @@
+-#include <c64/memmap.h>
++#define M65_LARGE_BITMAP_DEMO
++#include "bitmap_demo.h"
+-#include <c64/vic.h>
+@@ -8,12 +8,9 @@
+ #include <gfx/mcbitmap.h>
+ #include <stdio.h>
+ 
+-#pragma region(main, 0x0a00, 0xc800, , , {code, data, bss, heap, stack} )
+-
+-
+-#define Color1	((char *)0xc800)
++#define Color1	((char *)DEMO_ATTRIBUTES)
+ #define Color2	((char *)0xd800)
+-#define Hires	((char *)0xe000)
++#define Hires	((char *)0xa000)
+ 
+ Bitmap		Screen = {
+ 	Hires, nullptr, 40, 25, 320
+@@ -23,22 +20,17 @@
+ 	0, 0, 320, 200
+ };
+ 
+-
+ Matrix4	wmat, pmat, tmat, rmat;
+ Vector3	vlight;
+ 
+-
+ void init(void)
+ {
+-	mmap_set(MMAP_NO_BASIC);
+-
+-	vic_setmode(VICM_HIRES_MC, Color1, Hires);
++	demo_begin();
++
++	video_bitmap_set((word)Color1, (word)Hires, 0, true);
+ 
+-	vic.color_back = VCOL_DARK_GREY;
++	vic4.color_back = VCOL_DARK_GREY;
+-	vic.color_border = VCOL_DARK_GREY;
++	vic4.color_border = VCOL_DARK_GREY;
+-
+-	mmap_trampoline();
+-	mmap_set(MMAP_NO_ROM);
+ 
+ 	memset(Color1, 0xcf, 1000);
+ 	memset(Color2, 0x01, 1000);
+@@ -47,8 +39,8 @@
+ 
+ void restore(void)
+ {
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
+-	mmap_set(MMAP_ROM);
++	demo_end();
++
+ }
+ 
+ struct Point
+@@ -56,7 +48,8 @@
+ 	int x, y;	
+ };
+ 
+-#define HALF	15
++// Fit the vertex and surface tables below the native bitmap buffers.
++#define HALF	10
+ #define FULL	(HALF + HALF)
+ #define SIZE	(FULL + 1)
+ #define QFULL	(FULL * FULL)
+@@ -70,8 +63,6 @@
+ 	float	z;
+ 	char	x, y;
+ }	surfs[QFULL];
+-
+-
+ 
+ void qsort(Surf * n, int s)
+ {
+@@ -95,7 +86,6 @@
+ 	}
+ }
+ 
+-
+ int main(void)
+ {
+ 	init();
+@@ -148,7 +138,6 @@
+ 			z[iy][ix] = vp.v[2];
+ 		}
+ 	}
+-
+ 
+ 	bm_put_string(&Screen, &SRect, 0, 16, "Sorting surfaces", BLTOP_COPY);
+ 
+@@ -168,7 +157,6 @@
+ 
+ 	qsort(surfs, QFULL);
+ 
+-
+ 	bm_put_string(&Screen, &SRect, 0, 24, "Drawing surfaces", BLTOP_COPY);
+ 
+ 	for(int i=0; i< QFULL; i++)
+@@ -219,9 +207,6 @@
+ #endif
+ 	}
+ 
+-	mmap_set(MMAP_NO_BASIC);
+-	getch();
+-
+ 	restore();
+ 
+ 	return 0;

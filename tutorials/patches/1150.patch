@@ -1,0 +1,62 @@
+--- a/charpadscreen.c
++++ b/charpadscreen.c
+@@ -1,17 +1,16 @@
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+ #include <oscar.h>
+ 
+ // Custom screen address
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xd000;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // The charpad resource in lz compression, without the need
+ // for binary export
+@@ -29,17 +28,15 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
+ 
+ 	// Swap in all RAM
+-	mmap_set(MMAP_RAM);
+ 
+ 	oscar_expand_lzo(Charset, LaddersFont);
+ 
+ 	// Swap ROM back in
+-	mmap_set(MMAP_ROM);
+ 
+ 	// Expand screen map data into screen memory
+ 	oscar_expand_lzo(Screen, LaddersScreen);
+@@ -52,15 +49,16 @@
+ 		Color[i] = LaddersColor[Screen[i]];
+ 
+ 	// Background and border black
+-	vic.color_border = VCOL_BLACK;
+-	vic.color_back = VCOL_BLACK;
++	vic4.color_border = LESSON_BLACK;
++	vic4.color_back = LESSON_BLACK;
+ 
+ 	// Set VIC to show custom screen with custom charset
+-	vic_setmode(VICM_TEXT, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, false);
+ 
+ 	// Loop forever
+ 	while (true)
+ 		;
+ 
++	lesson_hold();
+ 	return 0;
+ }

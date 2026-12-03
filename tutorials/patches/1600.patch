@@ -1,0 +1,83 @@
+--- a/sprbackcollision.c
++++ b/sprbackcollision.c
+@@ -1,12 +1,10 @@
+-#include <c64/sprites.h>
+-#include <c64/vic.h>
+-#include <c64/joystick.h>
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+ 
+-static char * const Screen	=	(char *)0x0400;
+-static char * const Color	=	(char *)0xd800; 
+-static char * const Sprites =	(char *)0x0340;
++static char * const Screen	=	(char *)LESSON_SCREEN;
++static char * const Color	=	(char *)LESSON_COLOR; 
++static char * const Sprites =	(char *)LESSON_SPRITE_RAM;
+ 
+ // Sprite data for a an 8x8 square sprite
+ static const char spimage[63] = {
+@@ -30,9 +28,8 @@
+ void display_init(void)
+ {
+ 	memcpy(Sprites, spimage, 64);
+-	spr_init(Screen);
+ 	memset(Screen, 32, 1000);
+-	memset(Color, VCOL_LT_BLUE, 1000);	
++	memset(Color, LESSON_LT_BLUE, 1000);	
+ }
+ 
+ void char_put(char x, char y, char ch, char color)
+@@ -54,31 +51,32 @@
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	display_init();
+ 
+ 	int spx = 160, spy = 100;
+ 
+-	spr_set(0, true, 0, 0, (unsigned)Sprites / 64, VCOL_WHITE, false, false, false);
++	lesson_sprite_set(0, true, 0, 0, (unsigned)Sprites / 64, LESSON_WHITE, false, false, false);
+ 
+ 	for(char i=0; i<100; i++)
+ 	{
+-		char_put(rand() % 40, rand() % 25, 160, VCOL_LT_BLUE);
++		char_put(rand() % 40, rand() % 25, 160, LESSON_LT_BLUE);
+ 	}
+ 
+ 	for(;;)
+ 	{
+-		joy_poll(0);
+-		if (joyx[0] < 0 && spx > 0)
++		struct LessonJoystick joystick = lesson_joystick();
++		if (joystick.x < 0 && spx > 0)
+ 			spx--;
+-		else if (joyx[0] > 0 && spx < 312)
++		else if (joystick.x > 0 && spx < 312)
+ 			spx++;
+ 
+-		if (joyy[0] < 0 && spy > 0)
++		if (joystick.y < 0 && spy > 0)
+ 			spy--;
+-		else if (joyy[0] > 0 && spy < 192)
++		else if (joystick.y > 0 && spy < 192)
+ 			spy++;
+ 
+-		spr_move(0, spx + 24, spy + 50);
++		m65_sprite_move(0, spx + 24, spy + 50);
+ 
+ 		// Get the character at the four corner positions of
+ 		// our square sprite		
+@@ -89,9 +87,9 @@
+ 
+ 		// Color the sprite red, if any of the four corners is on
+ 		// top of a filled char
+-		spr_color(0, (tl | tr | bl | br) >= 128 ? VCOL_RED : VCOL_WHITE);
++		vic4.spr_color[0] = (tl | tr | bl | br) >= 128 ? LESSON_RED : LESSON_WHITE;
+ 
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

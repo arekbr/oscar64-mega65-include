@@ -1,0 +1,85 @@
+--- a/scroll4way.c
++++ b/scroll4way.c
+@@ -1,8 +1,8 @@
+-#include <c64/vic.h>
++#include "native.h"
+ #include <stdlib.h>
+ #include <conio.h>
+ 
+-char * const Screen = (char *)0x0400;
++char * const Screen = (char *)LESSON_SCREEN;
+ 
+ // Scroll one char up
+ void scroll_up(void)
+@@ -96,6 +96,7 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Position in pixel
+ 	signed char ix = 0, iy = 0;
+ 
+@@ -105,7 +106,7 @@
+ 	for(;;)
+ 	{
+ 		// Check if user pressed key
+-		char ch = getchx();
++		char ch = lesson_getchx();
+ 
+ 		// Set direction based on input
+ 		switch (ch)
+@@ -125,7 +126,7 @@
+ 		}
+ 
+ 		// Wait for raster to reach bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Advance scroll position
+ 		ix += vx;
+@@ -137,7 +138,7 @@
+ 			// Full char scroll to the left, correct offset
+ 			ix += 8;
+ 			// Update horizontal scroll register
+-			vic.ctrl2 = ix;
++			lesson_scroll_x(ix);
+ 			// Scroll by char
+ 			scroll_left();
+ 			// Fill new column
+@@ -146,30 +147,30 @@
+ 		else if (ix >= 8)
+ 		{
+ 			ix -= 8;
+-			vic.ctrl2 = ix;
++			lesson_scroll_x(ix);
+ 			scroll_right();
+ 			fill_column(0);
+ 		}
+ 		else if (iy < 0)
+ 		{
+ 			iy += 8;
+-			vic.ctrl1 = VIC_CTRL1_DEN | iy;
++			lesson_scroll_y(iy);
+ 			scroll_up();
+ 			fill_line(24);
+ 		}
+ 		else if (iy >= 8)
+ 		{
+ 			iy -= 8;
+-			vic.ctrl1 = VIC_CTRL1_DEN | iy;
++			lesson_scroll_y(iy);
+ 			scroll_down();
+ 			fill_line(0);
+ 		}
+ 		else
+ 		{
+ 			// Scroll by pixel offset
+-			vic.ctrl1 = VIC_CTRL1_DEN | iy;
+-			vic.ctrl2 = ix;
+-			vic_waitTop();
++			lesson_scroll_y(iy);
++			lesson_scroll_x(ix);
++			lesson_wait_top();
+ 		}
+ 	}
+ 

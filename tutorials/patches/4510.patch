@@ -1,0 +1,80 @@
+--- a/fullmem.c
++++ b/fullmem.c
+@@ -1,44 +1,41 @@
+-#include <string.h>
+-#include <stdlib.h>
++#include <mega65/memory_map.h>
++#include <c64/types.h>
+ #include <stdio.h>
+-#include <c64/memmap.h>
+ 
+-// extending the main region to cover all memory from 0x1000 t0 0xff80
+-// so no BASIC ROM, no IO space and no KERNAL.  An interrupt trampoline is
+-// installed to enable the kernal ROM during IRQ and NMI.
++#pragma region(main, 0x2080, M65_SYS_MAP_WINDOW, , , {code, data, bss, heap, stack})
+ 
+-#pragma region( main, 0x1000, 0xff80, , , {code, data, bss, heap } )
+-
+-// A stack region is set from 0x0880 to 0x1000 to ensure that the stack
+-// is available, even if the Kernal and IO are mapped in
+-
+-#pragma stacksize(0x0780)
+-#pragma region( stack, 0x0880, 0x1000, , , { stack })
++#define LAYOUT_BASE 0x40000UL
++#define LAYOUT_SIZE 50000u
+ 
+ int main(void)
+ {
+-	// Hide the basic ROM, must be first instruction
++	volatile byte *const window = (volatile byte *)M65_SYS_MAP_WINDOW;
++	bool valid = true;
++	__asm { php
++		sei }
+ 
+-	mmap_trampoline();
+-	mmap_set(MMAP_RAM);
+-
+-	// Allocate a full slab of 40k
+-
+-	char * largemem = malloc(50000);
+-
+-	mmap_set(MMAP_NO_BASIC);
+-	printf(p"Allocated 50k at 0x%04X to 0x%04X\n", largemem, largemem + 50000);
+-	mmap_set(MMAP_RAM);
+-
+-	// Fill the memory
+-	for(unsigned i=0; i<50000; i++)
+-		largemem[i] = i;
+-
+-	// Done
+-
+-	// Reenable ROM before returning
+-
+-	mmap_set(MMAP_ROM);
+-
+-    return 0;
++	// Read and write the same 50,000-byte contiguous physical span through MAP.
++	for (byte pass = 0; pass < 2; ++pass)
++	{
++		for (word offset = 0; offset < LAYOUT_SIZE && valid;)
++		{
++			valid = m65_map_sys_window(LAYOUT_BASE + offset);
++			word count = LAYOUT_SIZE - offset;
++			if (count > M65_SYS_MAP_SIZE)
++				count = M65_SYS_MAP_SIZE;
++			for (word i = 0; i < count && valid; ++i)
++			{
++				byte pattern = (byte)i ^ (byte)(offset >> 13);
++				if (pass)
++					valid = window[i] == pattern;
++				else
++					window[i] = pattern;
++			}
++			offset += count;
++		}
++	}
++	m65_map_sys_restore();
++	__asm { plp }
++	puts(valid ? "VERIFIED 50000 BYTES THROUGH MAP" : "MEMORY MAP ERROR");
++	return valid ? 0 : 1;
+ }

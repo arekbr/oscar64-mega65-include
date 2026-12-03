@@ -1,0 +1,49 @@
+--- lines.c
++++ lines.c
+@@ -1,2 +1 @@
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+-#include <c64/vic.h>
+@@ -7,3 +6,2 @@
+-
+-#define Color	((char *)0xd000)
+-#define Hires	((char *)0xe000)
++#define Color	((char *)0x8400)
++#define Hires	((char *)0xa000)
+@@ -15,2 +13 @@
+-	mmap_trampoline();
+-	mmap_set(MMAP_RAM);
++	demo_begin();
+@@ -21,3 +18 @@
+-	mmap_set(MMAP_NO_ROM);
+-
+-	vic_setmode(VICM_HIRES, Color, Hires);
++	video_bitmap_set((word)Color, (word)Hires, 0, false);
+@@ -25 +20 @@
+-	vic.color_border = VCOL_WHITE;
++	vic4.color_border = VCOL_WHITE;
+@@ -29,11 +24,8 @@
+ 
+ void done(void)
+ {
+-	mmap_set(MMAP_ROM);
+ 
+-	getch();
+-
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
++	demo_end();
+ }
+ 
+ void draw(ClipRect * cr, byte pattern)
+@@ -60,7 +52,11 @@
+ 	draw(&cr, 0xaa);
+ 	draw(&cr, 0x88);
+ 	draw(&cr, 0x80);
++	demo_mark(0x5a);
++	demo_key();
+ 	draw(&cr, 0x00);
++	demo_mark(0x6a);
++	for (;;) {}
+ 
+ 	done();
+ 	

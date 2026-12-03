@@ -1,0 +1,47 @@
+--- mbhires.c
++++ mbhires.c
+@@ -1,22 +1,18 @@
+ #include <string.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+ #include <conio.h>
+ 
+ // Address of hires buffer and color buffer
+-#define Screen	((char *)0xe000)
+-#define Color	((char *)0xc800)
++#define Screen	((char *)0xa000)
++#define Color	((char *)0x8400)
+ 
+ int main(void)
+ {
+-	// Install the IRQ trampoline
+-	mmap_trampoline();
+ 
+-	// Turn of the kernal ROM
+-	mmap_set(MMAP_NO_ROM);
++	demo_begin();
+ 
+ 	// Switch VIC into hires mode
+-	vic_setmode(VICM_HIRES, Color, Screen);
++	video_bitmap_set((word)Color, (word)Screen, 0, false);
+ 
+ 	// Clear the screen
+ 	memset(Screen, 0, 8000);
+@@ -51,15 +47,8 @@
+ 				Screen[320 * (py >> 3) + (py & 7) + (px & ~7)] |= 0x80 >> (px & 7);
+ 		}
+ 	}
+-	
+-	// Re-enable the kernal
+-	mmap_set(MMAP_NO_BASIC);
+ 
+-	// Wait for key press
+-	getch();	
+-
+-	// Restore VIC state
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
++	demo_end();
+ 
+ 	return 0;
+ }

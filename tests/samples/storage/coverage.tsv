@@ -1,0 +1,19 @@
+source	profile	oracle	runner
+samples/kernalio/charread.c	native	128 exact bytes from D81 in RAM and final index/value on screen	tests/samples/storage/kernalio.py
+samples/kernalio/charwrite.c	native	Replaced D81 PRG extracted byte for byte as 0 through 127	tests/samples/storage/kernalio.py
+samples/kernalio/diskdir.c	native	Two names and their independent block counts followed by free-block line	tests/samples/storage/kernalio.py
+samples/kernalio/fileread.c	native	Four exact score records in RAM and their names and points on screen	tests/samples/storage/kernalio.py
+samples/kernalio/filewrite.c	native	Replaced HIGHSCORE PRG contains four independently serialized records	tests/samples/storage/kernalio.py
+samples/kernalio/hiresfload.c	native	Three original LZO output buffers and multicolor pixels match; missing terminator fails; Return restores BASIC	tests/samples/storage/kernalio.py
+samples/kernalio/hiresread.c	native	All 8000 D81 bitmap bytes and VIC-IV monochrome pixels match; Return restores BASIC	tests/samples/storage/kernalio.py
+samples/kernalio/hireswrite.c	native	Extracted TESTIMAGE has 8000 bytes including independent smile and eye pixels	tests/samples/storage/kernalio.py
+samples/memmap/allmem.c	native	Every byte in 128 KiB Chip RAM from sixteen MAP pages plus intact bank-zero guards and READY	tests/samples/storage/memmap.py
+samples/memmap/charsetcopy.c	native	Original font DMA-copied underneath I/O at 0.D000 and drawn by VIC-IV from that address	tests/samples/storage/memmap.py
+samples/memmap/charsetexpand.c	native	Embedded upstream LZO font expands into physical 0.D000 and matches captured glyph pixels	tests/samples/storage/memmap.py
+samples/memmap/charsethi.c	native	Linked 0.C800 font and 0.C000 screen match exact bytes and captured glyph pixels	tests/samples/storage/memmap.py
+samples/memmap/charsetlo.c	native	Linked 0.5000 font and ten greeting rows match physical screen bytes and glyph pixels	tests/samples/storage/memmap.py
+samples/memmap/charsetload.c	native	D81 LZO font expands into physical 0.C000 and matches captured VIC-IV glyph pixels	tests/samples/storage/memmap.py
+samples/memmap/largemem.c	native	34 KiB heap observed with distinct intact payload in every allocated KiB block	tests/samples/storage/memmap.py
+samples/memmap/overlay.c	native	BASIC RUN from D81 loads and executes six distinct code files at 0.8000 with ordered screen and RAM results	tests/samples/storage/memmap.py
+samples/memmap/overlaylzo.c	native	BASIC RUN from D81 expands and executes six distinct LZO overlays with ordered screen and RAM results	tests/samples/storage/memmap.py
+samples/memmap/tsr.c	native	BASIC command SYS 36864 after initial RUN executes resident 0.9000 routine and returns to READY	tests/samples/storage/memmap.py

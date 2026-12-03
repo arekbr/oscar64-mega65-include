@@ -1,0 +1,57 @@
+--- a/reflectingsprite.c
++++ b/reflectingsprite.c
+@@ -1,5 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+ 
+@@ -28,10 +27,9 @@
+ };
+ 
+ // Screen memory
+-char * const Screen = (char *)0x0400;
+ 
+ // Unused system memory for sprite image
+-char * const Sprite = (char *)0x0380;
++char * const Sprite = (char *)LESSON_SPRITE_RAM;
+ 
+ 
+ struct RefSprite
+@@ -41,11 +39,11 @@
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	// Copy sprite image into VIC available area
+ 	memcpy(Sprite, SpriteImage, 64);
+ 
+ 	// Initialize sprite data structures
+-	spr_init(Screen);
+ 
+ 	for(char i=0; i<8; i++)
+ 	{
+@@ -58,7 +56,7 @@
+ 		sprites[i].vy = rand() % 5 - 2;
+ 
+ 		// Initialize sprite
+-		spr_set(i, true, 24 + sprites[i].sx, 50 + sprites[i].sy, (unsigned)Sprite / 64, i + 7, false, false, false);
++		lesson_sprite_set(i, true, 24 + sprites[i].sx, 50 + sprites[i].sy, (unsigned)Sprite / 64, i + 7, false, false, false);
+ 	}
+ 
+ 	while (true)
+@@ -82,11 +80,11 @@
+ 				sprites[i].sy = sy;
+ 
+ 			// Update sprite position
+-			spr_move(i, 24 + sprites[i].sx, 50 + sprites[i].sy);
++			m65_sprite_move(i, 24 + sprites[i].sx, 50 + sprites[i].sy);
+ 		}
+ 
+ 		// Wait one frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

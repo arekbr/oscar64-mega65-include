@@ -1,0 +1,28 @@
+--- a/sidmusicplay.c
++++ b/sidmusicplay.c
+@@ -1,5 +1,4 @@
+-#include <c64/memmap.h>
+-#include <c64/vic.h>
++#include "native.h"
+ 
+ // Prepare a secion for the SID file
+ #pragma section( music, 0)
+@@ -48,7 +47,8 @@
+ int main(void)
+ {
+ 	// Map in the RAM underneath the BASIC rom
+-	mmap_set(MMAP_NO_BASIC);
++	m65_take_machine();
++	vic4.ctrl_c |= VIC4_CTRLC_VFAST;
+ 
+ 	// Start playback of subtune 0
+ 	music_init(0);
+@@ -59,7 +59,7 @@
+ 		music_play();
+ 
+ 		// Wait for the next frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

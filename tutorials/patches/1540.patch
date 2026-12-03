@@ -1,0 +1,110 @@
+--- a/mchiresscroll.c
++++ b/mchiresscroll.c
+@@ -1,8 +1,8 @@
+-#include <c64/vic.h>
++#include "native.h"
++#include <mega65/bitmap.h>
+ #include <string.h>
+ 
+-// Make room for second hires color buffer from 8c00.8fff
+-#pragma region( main, 0x0900, 0x8c00, , , {code, data, bss, heap} )
++// Make room for second hires color buffer at $C400–$C7FF in bank zero
+ 
+ 
+ // The two bitmap buffers
+@@ -11,10 +11,10 @@
+ 
+ // The two color buffers
+ static char * const Color1 = (char *)0xc000;
+-static char * const Color2 = (char *)0x8c00;
++static char * const Color2 = (char *)0xc400;
+ 
+ // Color RAM
+-static char * const ColorR = (char *)0xd800;
++static char * const ColorR = (char *)LESSON_COLOR;
+ 
+ // Source image hires part
+ const char SrcHires[] = {
+@@ -54,53 +54,54 @@
+ 		sp += 1600;
+ 
+ 		// sync with the raster
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 		// scroll one line
+-		vic.ctrl1 = VIC_CTRL1_BMM | VIC_CTRL1_DEN | (6 - j);
++		lesson_scroll_y((6 - j));
+ 	}
+ 
+ 	// copy color 0 data, takes ~1 frame
+ 	memcpy(cp, cdata, 1000);
+-	vic_waitBottom();
+-	vic_waitTop();
++	lesson_wait_bottom();
++	lesson_wait_top();
+ 
+ 	// sync with raster, and scroll to next line
+-	vic_waitBottom();
+-	vic.ctrl1 = VIC_CTRL1_BMM | VIC_CTRL1_DEN | 1;
++	lesson_wait_bottom();
++	lesson_scroll_y(1);
+ 
+ 	// final raster scroll with no work to do
+-	vic_waitTop();
+-	vic_waitBottom();
+-	vic_waitTop();
+-	vic_waitBottom();
+-	vic.ctrl1 = VIC_CTRL1_BMM | VIC_CTRL1_DEN | 0;
++	lesson_wait_top();
++	lesson_wait_bottom();
++	lesson_wait_top();
++	lesson_wait_bottom();
++	lesson_scroll_y(0);
+ 
+ 	// and now the tricky part, copying the color buffer
+-	vic_waitTop();
+-	vic_waitBottom();
++	lesson_wait_top();
++	lesson_wait_bottom();
+ 
+ 	// wait for top of screen, so we have max time to copy
+-	vic_waitLine(50);
++	lesson_wait_line(50);
+ 
+ 	// copy color buffer
+ 	memcpy(ColorR, rdata, 1000);
+ 
+ 	// and toggle double buffer
+-	vic_setmode(VICM_HIRES_MC, cp, hp);
+-	vic.ctrl1 = VIC_CTRL1_BMM | VIC_CTRL1_DEN | 7;
++	video_bitmap_set((word)cp, (word)hp, 0, true);
++	lesson_scroll_y(7);
+ }
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// border and background
+-	vic.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_back = LESSON_BLACK;
++	vic4.color_border = LESSON_BLACK;
+ 
+ 	// start with a blank screen
+ 	memset(Hires2, 0, 8000);
+ 	memset(Color2, 0, 1000);
+ 	memset(ColorR, 0, 1000);
+-	vic_setmode(VICM_HIRES_MC, Color2, Hires2);
++	video_bitmap_set((word)Color2, (word)Hires2, 0, true);
+ 
+ 	__asm { sei }
+ 
+@@ -117,7 +118,7 @@
+ 		n += 40;
+ 	}
+ 
+-	__asm { cli }
+ 
++	lesson_hold();
+ 	return 0;
+ }

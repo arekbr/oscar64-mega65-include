@@ -1,0 +1,57 @@
+--- fireworks_stripe.c
++++ fireworks_stripe.c
+@@ -1,2 +1 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+@@ -6 +5 @@
+-static char * const Screen	=	(char *)0xc800;
++static char * const Screen	=	(char *)0x8400;
+@@ -8,2 +7 @@
+-static char * const Hires	=	(char *)0xe000;
+-
++static char * const Hires	=	(char *)0xa000;
+@@ -169,17 +167,11 @@
+ 
+ int main(void)
+ {
+-	// Turn off BASIC ROM
+-	mmap_set(MMAP_NO_BASIC);
+-
+-	// Install IRQ trampoline
+-	mmap_trampoline();
+-
+-	// Turn off kernal ROM
+-	mmap_set(MMAP_NO_ROM);
++
++	demo_begin();
+ 
+ 	// Switch to hires multicolor mode
+-	vic_setmode(VICM_HIRES_MC, Screen, Hires);
++	video_bitmap_set((word)Screen, (word)Hires, 0, true);
+ 
+ 	// Clear screen
+ 	memset(Screen, 0x78, 1000);
+@@ -190 +182 @@
+-	vic.color_border = 0x00;
++	vic4.color_border = 0x00;
+@@ -191 +183 @@
+-	vic.color_back = 0x00;
++	vic4.color_back = 0x00;
+@@ -215,12 +207,16 @@
+ 			particle_add(160 * 64, 196 * 64, rnorm() >> 6, -(384 + (rnorm() >> 6)), 0xff);
+ 		}
+ 		
++		if (i == 39) demo_checkpoint(0x31);
++		if (i == 99) demo_checkpoint(0x32);
++
+ 		// Advance thirds counter
+ 		k++;
+ 		if (k == 75)
+ 			k = 0;
+ 	}
+ 
++	demo_end();
+ 	return 0;
+ 
+ }

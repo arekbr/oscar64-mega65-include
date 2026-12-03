@@ -1,0 +1,69 @@
+--- bigfont.c
++++ bigfont.c
+@@ -1,2 +1,2 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "scroll_demo.h"
++#include <mega65/dma_memory.h>
+@@ -8 +8 @@
+-void copyFont(void)
++bool copyFont(void)
+@@ -10,5 +10 @@
+-	mmap_set(MMAP_CHAR_ROM);
+-
+-	memcpy(font, (byte *)0xd800, 2048);
+-
+-	mmap_set(MMAP_ROM);
++	return dma_memory_copy_rom((word)font, SCROLL_CHARSET, sizeof(font));
+@@ -21,2 +17,2 @@
+-ScreenRow * const screen = (ScreenRow *)0x0400;
+-ScreenRow * const color = (ScreenRow *)0xd800;
++ScreenRow * const screen = (ScreenRow *)SCROLL_SCREEN;
++ScreenRow * const color = (ScreenRow *)SCROLL_COLOR;
+@@ -69,2 +65,2 @@
+-	// Install the IRQ trampoline
+-	mmap_trampoline();
++	if (!scroll_demo_init(false))
++		return 1;
+@@ -73 +69,2 @@
+-	copyFont();
++	if (!copyFont())
++		return 1;
+@@ -82,2 +79,2 @@
+-	vic.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_back = 0;
++	vic4.color_border = 0;
+@@ -86 +83 @@
+-	vic.ctrl2 = 0;
++	scroll_fine_x(0);
+@@ -99,3 +96,3 @@
+-				vic_waitBottom();
+-				vic.ctrl2 = 4;
+-				vic_waitTop();
++				scroll_wait_bottom();
++				scroll_fine_x(4);
++				scroll_wait_top();
+@@ -103,3 +100,3 @@
+-				vic_waitBottom();
+-				vic.ctrl2 = 2;
+-				vic_waitTop();
++				scroll_wait_bottom();
++				scroll_fine_x(2);
++				scroll_wait_top();
+@@ -107,3 +104,3 @@
+-				vic_waitBottom();
+-				vic.ctrl2 = 0;
+-				vic_waitTop();
++				scroll_wait_bottom();
++				scroll_fine_x(0);
++				scroll_wait_top();
+@@ -111,2 +108,2 @@
+-				vic_waitBottom();
+-				vic.ctrl2 = 6;
++				scroll_wait_bottom();
++				scroll_fine_x(6);
+@@ -124 +121,2 @@
+-		ci++;
++		if (!text[++ci])
++			ci = 0;

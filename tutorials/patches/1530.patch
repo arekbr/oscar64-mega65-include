@@ -1,0 +1,145 @@
+--- a/splitscreencolorimg.c
++++ b/splitscreencolorimg.c
+@@ -1,6 +1,5 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/rasterirq.h>
++#include "raster.h"
++#include <mega65/bitmap.h>
+ #include <string.h>
+ #include <oscar.h>
+ 
+@@ -9,10 +8,10 @@
+ 
+ // Place cell color map in normal RAM
+ char * const Screen	= (char *)0xc000;
+-char * const Color	= (char *)0xd800;
++char * const Color	= (char *)LESSON_COLOR;
+ 
+ // Copy of font from ROM to RAM
+-char * const Font	= (char *)0xd000;
++char * const Font	= (char *)LESSON_FONT;
+ 
+ // Compressed bitmap image and color data
+ static const char ImgHires[] = {
+@@ -37,84 +36,89 @@
+ 
+ // Raster interrupt command structure for change to scrolled and back
+ 
+-RIRQCode	scroll, bottom;
++struct LessonRasterCode	scroll, bottom;
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install trampoline to keep system running with ROM paged out
+-	mmap_trampoline();
++
+ 
+ 	// Page in RAM
+-	mmap_set(MMAP_CHAR_ROM);
++
+ 
+ 	// Expand hires and first color map
+ 	oscar_expand_lzo(Hires, ImgHires);
+ 	oscar_expand_lzo(Screen, ImgScreen);
+ 
+ 	// Copy system font into RAM
+-	memcpy(Font, Font, 2048);
++	dma_memory_copy_rom((word)Font, LESSON_ROM_FONT, 2048);
+ 
+ 	// Turn IO space back on
+-	mmap_set(MMAP_ROM);
++
+ 
+ 	// Expand color attributes
+ 	oscar_expand_lzo(Color, ImgColor);
+ 
+ 	// Set hires multicolor mode
+-	vic_setmode(VICM_HIRES_MC, Screen, Hires);
+-	vic.color_border = VCOL_BLACK;
+-	vic.color_back = VCOL_BLACK;
++	video_bitmap_set((word)Screen, (word)Hires, 0, true);
++	vic4.color_border = LESSON_BLACK;
++	vic4.color_back = LESSON_BLACK;
+ 
+ 	// Init the raster IRQ system to use the kernal iterrupt vector
+-	rirq_init_kernal();
++
+ 
+ 	// Build switch to scroll line IRQ
+-	rirq_build(&scroll, 4);
++	lesson_raster_build(&scroll, 5);
+ 	// Wait until end of line
+-	rirq_delay(&scroll, 10);
++
+ 	// Switch to text mode
+-	rirq_write(&scroll, 1, &vic.ctrl1, VIC_CTRL1_DEN | VIC_CTRL1_RSEL | 3);
++	lesson_raster_write(&scroll, 1, &vic4.ctrl1, 0x1b);
+ 	// Change control register two with this IRQ
+-	rirq_write(&scroll, 2, &vic.ctrl2, 0);
++	lesson_raster_write(&scroll, 2, &vic4.textxpos_lo, 80);
++	lesson_raster_write(&scroll, 0, &vic4.ctrl2, 8);
+ 	// Memory map for font
+-	rirq_write(&scroll, 3, &vic.memptr, 0x04);
++	lesson_raster_write(&scroll, 3, &vic4.charptr_hi, LESSON_FONT >> 8);
++	lesson_raster_write(&scroll, 4, &vic4.charptr_lo, (byte)LESSON_FONT);
+ 	// Put it onto the scroll line
+-	rirq_set(0, 48 + 24 * 8, &scroll);
++	lesson_raster_set(0, 48 + 24 * 8, &scroll);
+ 
+ 	// Build the switch to normal IRQ
+-	rirq_build(&bottom, 3);
++	lesson_raster_build(&bottom, 5);
+ 	// restore hires mode
+-	rirq_write(&bottom, 0, &vic.ctrl1, VIC_CTRL1_DEN | VIC_CTRL1_BMM | VIC_CTRL1_RSEL | 3);
++	lesson_raster_write(&bottom, 0, &vic4.ctrl1, 0x3b);
+ 	// re-enable left and right column and reset horizontal scroll
+-	rirq_write(&bottom, 1, &vic.ctrl2, VIC_CTRL2_CSEL | VIC_CTRL2_MCM);
++	lesson_raster_write(&bottom, 1, &vic4.ctrl2, 0x18);
+ 	// restore memory address
+-	rirq_write(&bottom, 2, &vic.memptr, 0x08);
++	lesson_raster_write(&bottom, 2, &vic4.charptr_hi, 0xe0);
++	lesson_raster_write(&bottom, 3, &vic4.charptr_lo, 0);
++	lesson_raster_write(&bottom, 4, &vic4.textxpos_lo, 80);
+ 	// place this at the bottom
+-	rirq_set(1, 250, &bottom);
++	lesson_raster_set(1, 250, &bottom);
+ 
+ 	// sort the raster IRQs
+-	rirq_sort();
++	lesson_raster_sort();
+ 
+ 	// start raster IRQ processing
+-	rirq_start();
++	lesson_raster_start();
+ 
+ 	// Add some color flow for the scroll area
+-	Color[40 * 24 +  0] = VCOL_DARK_GREY;
+-	Color[40 * 24 +  1] = VCOL_MED_GREY;
+-	Color[40 * 24 +  2] = VCOL_LT_GREY;
+-	memset(Color + 40 * 24 + 3, VCOL_WHITE, 33);
+-	Color[40 * 24 + 36] = VCOL_LT_GREY;
+-	Color[40 * 24 + 37] = VCOL_MED_GREY;
+-	Color[40 * 24 + 38] = VCOL_DARK_GREY;
++	Color[40 * 24 +  0] = LESSON_DARK_GREY;
++	Color[40 * 24 +  1] = LESSON_MED_GREY;
++	Color[40 * 24 +  2] = LESSON_LT_GREY;
++	memset(Color + 40 * 24 + 3, LESSON_WHITE, 33);
++	Color[40 * 24 + 36] = LESSON_LT_GREY;
++	Color[40 * 24 + 37] = LESSON_MED_GREY;
++	Color[40 * 24 + 38] = LESSON_DARK_GREY;
+ 
+ 	// Loop through text
+ 	int	x = 0;
+ 	for(;;)
+ 	{
+ 		// wait for raster reaching bottom of screen
+-		rirq_wait();
++		lesson_raster_wait();
+ 		// Update raster IRQ for scroll line with new horizontal scroll offset		
+-		rirq_data(&scroll, 2, 7 - (x & 7));
++		lesson_raster_data(&scroll, 2, 80 + 2 * (7 - (x & 7)));
+ 		// Copy scrolled version of text when switching over char border
+ 		if ((x & 7) == 0)
+ 			memcpy((char *)Screen + 40 * 24, Text + ((x >> 3) & 255), 40);

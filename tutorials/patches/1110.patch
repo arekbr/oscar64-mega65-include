@@ -1,0 +1,53 @@
+--- a/customchar.c
++++ b/customchar.c
+@@ -1,15 +1,15 @@
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+-#include <c64/vic.h>
+ 
+ // Custom screen address
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xc800;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // Two custom characters
+ const char Smiley[] = {
+@@ -35,6 +35,7 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Copy the char data into charset mem
+ 	memcpy(Charset, Smiley, sizeof(Smiley));
+ 
+@@ -43,18 +44,19 @@
+ 		Screen[i] = rand() & 1;
+ 
+ 	// Color all cells yellow
+-	memset(Color, VCOL_YELLOW, 1000);
++	memset(Color, LESSON_YELLOW, 1000);
+ 
+ 	// Background and border black
+-	vic.color_border = VCOL_BLACK;
+-	vic.color_back = VCOL_BLACK;
++	vic4.color_border = LESSON_BLACK;
++	vic4.color_back = LESSON_BLACK;
+ 
+ 	// Set VIC to show custom screen with custom charset
+-	vic_setmode(VICM_TEXT, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, false);
+ 
+ 	// Loop forever
+ 	while (true)
+ 		;
+ 
++	lesson_hold();
+ 	return 0;
+ }

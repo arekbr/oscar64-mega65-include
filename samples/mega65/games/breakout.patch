@@ -1,0 +1,236 @@
+--- a/samples/games/breakout.c
++++ b/samples/games/breakout.c
+@@ -1,8 +1,9 @@
+-#include <c64/joystick.h>
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
+-#include <c64/memmap.h>
+-#include <c64/rasterirq.h>
+-#include <c64/sid.h>
++#include <mega65/controls.h>
++#include <mega65/dma_memory.h>
++#include <mega65/raster.h>
++#include <mega65/sid.h>
++#include <mega65/sprites.h>
++#include <mega65/standalone.h>
++#include <mega65/video.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -10,4 +11,14 @@
+ #include <stdio.h>
+ 
++// Keep platform buffers outside the code and C stack.
++#pragma region(main, 0x2080, 0x9000, , , {code, data, bss, heap, stack})
++
++#define GAME_SCREEN 0x9000
++#define GAME_SPRITE_TABLE 0x9400
++#define GAME_FONT 0x10000ul
++#define GAME_SPRITES 0x10800ul
++#define GAME_SPRITE_FIRST_IMAGE 96
++#define GAME_TEXT_MULTICOLOR 0x10
++
+ // Character set 
+ char charset[2048] = {
+@@ -19,8 +30,14 @@
+ };
+ 
+-byte * const Screen = (byte *)0xc800;
+-byte * const Font = (byte *)0xd000;
++byte * const Screen = (byte *)GAME_SCREEN;
+ byte * const Color = (byte *)0xd800;
+-byte * const Sprites = (byte *)0xd800;
++
++static void game_sprite_set(byte index, word x, byte y, byte image, byte color, byte flags)
++{
++	unsigned long address = GAME_SPRITES + (word)(image - GAME_SPRITE_FIRST_IMAGE) * 64;
++	video_sprite_pointer_write((volatile byte *)GAME_SPRITE_TABLE, index, address);
++	m65_sprite_configure(index, x, y, color, flags);
++	m65_sprite_show(index, true);
++}
+ 
+ unsigned 	flashingBricks[32];
+@@ -275,6 +292,6 @@
+ 	int	ix = BALL_INT(ball->sx) + 24, iy = BALL_INT(ball->sy) + 50;
+ 
+-	spr_set(2 * index + 2, true, ix, iy, 97,  0, false, false, false);
+-	spr_set(2 * index + 3, true, ix, iy, 96, 15, true,  false, false);
++	game_sprite_set(2 * index + 2, ix, iy, 97, 0, 0);
++	game_sprite_set(2 * index + 3, ix, iy, 96, 15, M65_SPRITE_MULTICOLOR);
+ }
+ 
+@@ -283,6 +300,6 @@
+ 	ball->active = false;
+ 
+-	spr_show(2 * ball->index + 2, false);
+-	spr_show(2 * ball->index + 3, false);
++	m65_sprite_show(2 * ball->index + 2, false);
++	m65_sprite_show(2 * ball->index + 3, false);
+ 
+ 	return;
+@@ -295,4 +312,5 @@
+ 
+ int paddlex, paddlevx;
++static byte game_buttons;
+ 
+ char		sound_index;
+@@ -316,20 +334,20 @@
+ 	case 1:
+ 	case 18:
+-		sid.voices[0].ctrl = 0;
+-		sid.voices[0].attdec = 0;
+-		sid.voices[0].susrel = 0;
++		sid4.voices[0].ctrl = 0;
++		sid4.voices[0].attdec = 0;
++		sid4.voices[0].susrel = 0;
+ 		sound_index++;
+ 		break;
+ 	case 2:
+ 	case 19:
+-		sid.voices[0].ctrl = SID_CTRL_TEST;
++		sid4.voices[0].ctrl = SID_CTRL_TEST;
+ 		sound_index++;
+ 		break;
+ 	case 3:
+-		sid.voices[0].freq = sound_freq;
+-		sid.voices[0].attdec = SID_ATK_2 | SID_DKY_6;
+-		sid.voices[0].susrel = SID_DKY_300 | 0xf0;
+-		sid.voices[0].pwm = 0x800;
+-		sid.voices[0].ctrl = SID_CTRL_RECT | SID_CTRL_GATE | SID_CTRL_NOISE;
++		sid4.voices[0].freq = sound_freq;
++		sid4.voices[0].attdec = SID_ATK_2 | SID_DKY_6;
++		sid4.voices[0].susrel = SID_DKY_300 | 0xf0;
++		sid4.voices[0].pwm = 0x800;
++		sid4.voices[0].ctrl = SID_CTRL_RECT | SID_CTRL_GATE | SID_CTRL_NOISE;
+ 		sound_index++;
+ 		break;
+@@ -340,5 +358,5 @@
+ 	case 6:
+ 		sound_index++;
+-		sid.voices[0].ctrl = SID_CTRL_RECT;
++		sid4.voices[0].ctrl = SID_CTRL_RECT;
+ 		break;
+ 	case 20:
+@@ -471,6 +489,6 @@
+ 	int	ix = BALL_INT(ball->sx) + 24, iy = BALL_INT(ball->sy) + 50;
+ 
+-	spr_move(2 * ball->index + 2, ix, iy);
+-	spr_move(2 * ball->index + 3, ix, iy);
++	m65_sprite_move(2 * ball->index + 2, ix, iy);
++	m65_sprite_move(2 * ball->index + 3, ix, iy);
+ }
+ 
+@@ -499,13 +517,15 @@
+ 	paddlex = BALL_COORD(160, 0);
+ 
+-	spr_set(0, true, 24 + BALL_INT(paddlex), 240, 99,  0, false, true, false);
+-	spr_set(1, true, 24 + BALL_INT(paddlex), 240, 98, 15, true,  true, false);	
++	game_sprite_set(0, 24 + BALL_INT(paddlex), 240, 99, 0, M65_SPRITE_EXPAND_X);
++	game_sprite_set(1, 24 + BALL_INT(paddlex), 240, 98, 15, M65_SPRITE_MULTICOLOR | M65_SPRITE_EXPAND_X);	
+ }
+ 
+ void paddle_control(void)
+ {
+-	joy_poll(0);
+-
+-	if (joyx[0] == 0)
++	game_buttons = controls_joystick2();
++	signed char horizontal = ((game_buttons & CIA_JOY_RIGHT) != 0)
++		- ((game_buttons & CIA_JOY_LEFT) != 0);
++
++	if (horizontal == 0)
+ 	{
+ 		if (paddlevx < 0)
+@@ -516,5 +536,5 @@
+ 	else
+ 	{
+-		paddlevx += joyx[0] * 8;
++		paddlevx += horizontal * 8;
+ 
+ 		if (paddlevx >= 256)
+@@ -534,6 +554,6 @@
+ void paddle_move(void)
+ {
+-	spr_move(0, 24 + BALL_INT(paddlex), 240);
+-	spr_move(1, 24 + BALL_INT(paddlex), 240);
++	m65_sprite_move(0, 24 + BALL_INT(paddlex), 240);
++	m65_sprite_move(1, 24 + BALL_INT(paddlex), 240);
+ }
+ 
+@@ -590,15 +610,13 @@
+ 		TheGame.balls[1].sx = paddlex + BALL_COORD(22, 0);
+ 		TheGame.balls[2].sx = paddlex + BALL_COORD(22, 0);
+-		if (joyb[0])
++		if (game_buttons & CIA_JOY_FIRE)
+ 			game_state(GS_PLAYING);	
+ 		break;
+ 	case GS_PLAYING:
+ 		paddle_control();
+-//		vic.color_border++;
+ 		for(char i=0; i<3; i++)
+ 			ball_loop(TheGame.balls + i);
+ 		for(char i=0; i<3; i++)
+ 			ball_loop(TheGame.balls + i);
+-//		vic.color_border--;
+ 		if (!(TheGame.balls[0].active || TheGame.balls[1].active || TheGame.balls[2].active))
+ 			game_state(GS_BALL_DROPPED);
+@@ -618,25 +636,25 @@
+ int main(void)
+ {
+-	mmap_trampoline();
+-
+-	// Install character set
+-	mmap_set(MMAP_RAM);
+-	memcpy(Font, charset, 2048);
+-	memcpy(Sprites, spriteset, 256);
+-	mmap_set(MMAP_NO_BASIC);
+-
+-	// Switch screen
+-	vic_setmode(VICM_TEXT_MC, Screen, Font);
+-
+-	spr_init(Screen);
+-
+-	// Change colors
+-	vic.color_border = VCOL_BLACK;
+-	vic.color_back = VCOL_BLACK;
+-	vic.color_back1 = VCOL_WHITE;
+-	vic.color_back2 = VCOL_DARK_GREY;
+-
+-	vic.spr_mcolor0 = VCOL_DARK_GREY;
+-	vic.spr_mcolor1 = VCOL_WHITE;
++	m65_take_machine();
++	vic4.ctrl_c |= VIC4_CTRLC_VFAST;
++
++	// H320 text, an independent native sprite pointer table, and assets
++	// installed by DMA above the CPU's 64 KiB address space.
++	const struct M65TextLayout layout = {GAME_SCREEN, 0, 40, 40, 25, 0};
++	if (!video_text_set(&layout) || !video_charset_set(GAME_FONT)
++		|| !video_sprite_table16_set(GAME_SPRITE_TABLE)
++		|| !dma_memory_copy(GAME_FONT, (word)charset, sizeof(charset))
++		|| !dma_memory_copy(GAME_SPRITES, (word)spriteset, 256))
++		for (;;) {}
++
++	m65_sprite_standard();
++	vic4.ctrl2 |= GAME_TEXT_MULTICOLOR;
++	vic4.color_border = 0;
++	vic4.color_back = 0;
++	vic4.color_back1 = 1;
++	vic4.color_back2 = 11;
++	vic4.spr_mcolor0 = 11;
++	vic4.spr_mcolor1 = 1;
++	cia1.ddra &= (byte)~CIA_JOY_MASK;
+ 
+ 	memset(Screen, 96, 1000);
+@@ -645,5 +663,5 @@
+ 	game_state(GS_READY);
+ 
+-	sid.fmodevol = 15;
++	sid4.fmodevol = 15;
+ 
+ 	for(;;)		
+@@ -652,5 +670,5 @@
+ 		game_loop();
+ 		sound_loop();
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 
+ 		for(char j=0; j<3; j++)

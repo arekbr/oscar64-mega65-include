@@ -1,0 +1,19 @@
+--- a/bordercolor.c
++++ b/bordercolor.c
+@@ -1,11 +1,12 @@
+-#include <c64/vic.h>
++#include "native.h"
+ 
+ int main(void)
+ {
+-	for(;;)
++	lesson_begin();
++	for (byte color = 0; ; color = (color + 1) & 15)
+ 	{
+-		vic.color_border++;
++		vic4.color_border = color;
++		m65_raster_wait_frame();
+ 	}
+-
+ 	return 0;
+ }

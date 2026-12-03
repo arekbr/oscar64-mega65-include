@@ -1,0 +1,160 @@
+--- cgrid8way.c
++++ cgrid8way.c
+@@ -1,2 +1 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "scroll_demo.h"
+@@ -4 +3 @@
+-#include <c64/joystick.h>
++#include <mega65/controls.h>
+@@ -8,2 +7,2 @@
+-#define Screen ((byte *)0x0400)
+-#define Color ((byte *)0xd800)
++#define Screen ((byte *)SCROLL_SCREEN)
++#define Color ((byte *)SCROLL_COLOR)
+@@ -97,2 +96,2 @@
+-	vic_waitTop();
+-	vic_waitBottom();
++	scroll_wait_top();
++	scroll_wait_bottom();
+@@ -101,3 +100,3 @@
+-	vic.ctrl2 = 0x02;
+-	vic_waitTop();
+-	vic_waitBottom();
++	scroll_fine_x(0x02);
++	scroll_wait_top();
++	scroll_wait_bottom();
+@@ -106 +105 @@
+-	vic.ctrl2 = 0x00;
++	scroll_fine_x(0x00);
+@@ -109 +108 @@
+-	vic_waitLine(50 + 8 * VSPLIT);
++	scroll_wait_line(50 + 8 * VSPLIT);
+@@ -132 +131 @@
+-	vic_waitBottom();
++	scroll_wait_bottom();
+@@ -135 +134 @@
+-	vic.ctrl2 = 0x06;
++	scroll_fine_x(0x06);
+@@ -157 +156 @@
+-	vic_waitBottom();
++	scroll_wait_bottom();
+@@ -160 +159 @@
+-	vic.ctrl2 = 0x04;
++	scroll_fine_x(0x04);
+@@ -168,5 +167,5 @@
+-	vic_waitTop();
+-	vic_waitBottom();
+-
+-	vic.ctrl2 = 0x06;
+-	vic_waitLine(50 + 8 * VSPLIT);
++	scroll_wait_top();
++	scroll_wait_bottom();
++
++	scroll_fine_x(0x06);
++	scroll_wait_line(50 + 8 * VSPLIT);
+@@ -191,2 +190,2 @@
+-	vic_waitBottom();
+-	vic.ctrl2 = 0x00;
++	scroll_wait_bottom();
++	scroll_fine_x(0x00);
+@@ -211,6 +210,6 @@
+-	vic_waitBottom();
+-	vic.ctrl2 = 0x02;
+-
+-	vic_waitTop();
+-	vic_waitBottom();
+-	vic.ctrl2 = 0x04;
++	scroll_wait_bottom();
++	scroll_fine_x(0x02);
++
++	scroll_wait_top();
++	scroll_wait_bottom();
++	scroll_fine_x(0x04);
+@@ -223,9 +222,9 @@
+-	vic_waitTop();
+-	vic_waitBottom();
+-
+-	vic.ctrl1 = 0x02 | VIC_CTRL1_DEN;
+-	vic_waitTop();
+-	vic_waitBottom();
+-
+-	vic.ctrl1 = 0x00 | VIC_CTRL1_DEN;
+-	vic_waitLine(50 + 8 * VSPLIT);
++	scroll_wait_top();
++	scroll_wait_bottom();
++
++	scroll_fine_y(0x02);
++	scroll_wait_top();
++	scroll_wait_bottom();
++
++	scroll_fine_y(0x00);
++	scroll_wait_line(50 + 8 * VSPLIT);
+@@ -243,2 +242,2 @@
+-	vic_waitBottom();
+-	vic.ctrl1 = 0x06 | VIC_CTRL1_DEN;
++	scroll_wait_bottom();
++	scroll_fine_y(0x06);
+@@ -259,2 +258,2 @@
+-	vic_waitBottom();
+-	vic.ctrl1 = 0x04 | VIC_CTRL1_DEN;
++	scroll_wait_bottom();
++	scroll_fine_y(0x04);
+@@ -276,2 +275,2 @@
+-	vic_waitTop();
+-	vic_waitBottom();
++	scroll_wait_top();
++	scroll_wait_bottom();
+@@ -289 +288 @@
+-	vic.ctrl1 = 0x06 | VIC_CTRL1_DEN;
++	scroll_fine_y(0x06);
+@@ -292 +291 @@
+-	vic_waitLine(58 + 8 * VSPLIT);
++	scroll_wait_line(58 + 8 * VSPLIT);
+@@ -308 +307 @@
+-//	vic_waitBottom();
++//	scroll_wait_bottom();
+@@ -310 +309 @@
+-	vic.ctrl1 = 0x00 | VIC_CTRL1_DEN;
++	scroll_fine_y(0x00);
+@@ -342,2 +341,2 @@
+-	vic_waitBottom();
+-	vic.ctrl1 = 0x02 | VIC_CTRL1_DEN;
++	scroll_wait_bottom();
++	scroll_fine_y(0x02);
+@@ -346,3 +345,3 @@
+-	vic_waitTop();
+-	vic_waitBottom();
+-	vic.ctrl1 = 0x04 | VIC_CTRL1_DEN;
++	scroll_wait_top();
++	scroll_wait_bottom();
++	scroll_fine_y(0x04);
+@@ -357,5 +356,4 @@
+-	// We need some more accurate timing for this, so kill the kernal IRQ
+-	__asm
+-	{
+-		sei
+-	}
++	if (!scroll_demo_init(true))
++		return 1;
++
++	cia1.ddra &= (byte)~CIA_JOY_MASK;
+@@ -385,2 +383,2 @@
+-	vic.ctrl1 = 0x04 | VIC_CTRL1_DEN;
+-	vic.ctrl2 = 0x04;
++	scroll_fine_y(0x04);
++	scroll_fine_x(0x04);
+@@ -391,2 +389,2 @@
+-		joy_poll(0);
+-		if (joyx[0] == 1)
++		byte buttons = controls_joystick2();
++		if ((buttons & (CIA_JOY_RIGHT | CIA_JOY_LEFT)) == CIA_JOY_RIGHT)
+@@ -402 +400 @@
+-		else if (joyx[0] == -1)
++		else if (buttons & CIA_JOY_LEFT)
+@@ -412 +410 @@
+-		else if (joyy[0] == 1)
++		else if ((buttons & (CIA_JOY_DOWN | CIA_JOY_UP)) == CIA_JOY_DOWN)
+@@ -422 +420 @@
+-		else if (joyy[0] == -1)
++		else if (buttons & CIA_JOY_UP)

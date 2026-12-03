@@ -1,0 +1,440 @@
+kind	expr	ref	note
+B	vic4.spr_pos[0].x	C64 VIC-II:S0X	-
+B	vic4.spr_pos[0].y	C64 VIC-II:S0Y	-
+B	vic4.spr_pos[1].x	C64 VIC-II:S1X	-
+B	vic4.spr_pos[1].y	C64 VIC-II:S1Y	-
+B	vic4.spr_pos[2].x	C64 VIC-II:S2X	-
+B	vic4.spr_pos[2].y	C64 VIC-II:S2Y	-
+B	vic4.spr_pos[3].x	C64 VIC-II:S3X	-
+B	vic4.spr_pos[3].y	C64 VIC-II:S3Y	-
+B	vic4.spr_pos[4].x	C64 VIC-II:S4X	-
+B	vic4.spr_pos[4].y	C64 VIC-II:S4Y	-
+B	vic4.spr_pos[5].x	C64 VIC-II:S5X	-
+B	vic4.spr_pos[5].y	C64 VIC-II:S5Y	-
+B	vic4.spr_pos[6].x	C64 VIC-II:S6X	-
+B	vic4.spr_pos[6].y	C64 VIC-II:S6Y	-
+B	vic4.spr_pos[7].x	C64 VIC-II:S7X	-
+B	vic4.spr_pos[7].y	C64 VIC-II:S7Y	-
+B	vic4.spr_msbx	C64 VIC-II:SXMSB	-
+B	vic4.ctrl1	C64 VIC-II:RC8	-
+B	vic4.raster	C64 VIC-II:RC	-
+R	vic4.lpx	C64 VIC-II:LPX	-
+R	vic4.lpy	C64 VIC-II:LPY	-
+B	vic4.spr_enable	C64 VIC-II:SE	-
+B	vic4.ctrl2	C64 VIC-II:XSCL	-
+B	vic4.spr_expand_y	C64 VIC-II:SEXY	-
+B	vic4.memptr	C64 VIC-II:CB	-
+B	vic4.intr_ctrl	C64 VIC-II:RIRQ	-
+B	vic4.intr_enable	C64 VIC-II:MRIRQ	-
+B	vic4.spr_priority	C64 VIC-II:BSP	-
+B	vic4.spr_multi	C64 VIC-II:SCM	-
+B	vic4.spr_expand_x	C64 VIC-II:SEXX	-
+R	vic4.spr_sprcol	C64 VIC-II:SSC	-
+R	vic4.spr_backcol	C64 VIC-II:SBC	-
+B	vic4.color_border	GS VIC-IV:BORDERCOL	-
+B	vic4.color_back	GS VIC-IV:SCREENCOL	-
+B	vic4.color_back1	GS VIC-IV:MC1	-
+B	vic4.color_back2	GS VIC-IV:MC2	-
+B	vic4.color_back3	GS VIC-IV:MC3	-
+B	vic4.spr_mcolor0	GS VIC-IV:SPRMC0	-
+B	vic4.spr_mcolor1	GS VIC-IV:SPRMC1	-
+B	vic4.key	GS VIC-IV:KEY	-
+B	vic4.spr_color[0]	C64 VIC-II:SPR0COL	-
+B	vic4.spr_color[1]	C64 VIC-II:SPR1COL	-
+B	vic4.spr_color[2]	C64 VIC-II:SPR2COL	-
+B	vic4.spr_color[3]	C64 VIC-II:SPR3COL	-
+B	vic4.spr_color[4]	C64 VIC-II:SPR4COL	-
+B	vic4.spr_color[5]	C64 VIC-II:SPR5COL	-
+B	vic4.spr_color[6]	C64 VIC-II:SPR6COL	-
+B	vic4.spr_color[7]	C64 VIC-II:SPR7COL	-
+B	vic4.ctrl_a	C65 VIC-III:CRAM2K	-
+B	vic4.ctrl_b	C65 VIC-III:INT	-
+B	vic4.bp_enable	C65 VIC-III:BPENABLE	-
+B	vic4.bp_addr[0]	C65 VIC-III:B0ADEVN	-
+B	vic4.bp_addr[1]	C65 VIC-III:B1ADEVN	-
+B	vic4.bp_addr[2]	C65 VIC-III:B2ADEVN	-
+B	vic4.bp_addr[3]	C65 VIC-III:B3ADEVN	-
+B	vic4.bp_addr[4]	C65 VIC-III:B4ADEVN	-
+B	vic4.bp_addr[5]	C65 VIC-III:B5ADEVN	-
+B	vic4.bp_addr[6]	C65 VIC-III:B6ADEVN	-
+B	vic4.bp_addr[7]	C65 VIC-III:B7ADEVN	-
+B	vic4.bp_comp	C65 VIC-III:BPCOMP	-
+B	vic4.bp_x	C65 VIC-III:BPX	-
+B	vic4.bp_y	C65 VIC-III:BPY	-
+B	vic4.bp_xoffset	C65 VIC-III:HPOS	-
+B	vic4.bp_yoffset	C65 VIC-III:VPOS	-
+B	vic4.bp_pix[0]	C65 VIC-III:B0PIX	-
+B	vic4.bp_pix[1]	C65 VIC-III:B1PIX	-
+B	vic4.bp_pix[2]	C65 VIC-III:B2PIX	-
+B	vic4.bp_pix[3]	C65 VIC-III:B3PIX	-
+B	vic4.bp_pix[4]	C65 VIC-III:B4PIX	-
+B	vic4.bp_pix[5]	C65 VIC-III:B5PIX	-
+B	vic4.bp_pix[6]	C65 VIC-III:B6PIX	-
+B	vic4.bp_pix[7]	C65 VIC-III:B7PIX	-
+B	vic4.tbdrpos_lo	GS VIC-IV:TBDRPOS	-
+B	vic4.tbdrpos_hi	GS VIC-IV:TBDRPOS.3-0	-
+B	vic4.bbdrpos_lo	GS VIC-IV:BBDRPOS	-
+B	vic4.bbdrpos_hi	GS VIC-IV:BBDRPOS.3-0	-
+B	vic4.textxpos_lo	GS VIC-IV:TEXTXPOS	-
+B	vic4.textxpos_hi	GS VIC-IV:TEXTXPOS.3-0	-
+B	vic4.textypos_lo	GS VIC-IV:TEXTYPOS	-
+B	vic4.textypos_hi	GS VIC-IV:TEXTYPOS.3-0	-
+R	vic4.xpos_lo	GS VIC-IV:XPOSLSB	-
+B	vic4.xpos_hi	GS VIC-IV:XPOSMSB	-
+R	vic4.fnraster_lo	GS VIC-IV:FNRASTERLSB	-
+B	vic4.fnraster_hi	GS VIC-IV:FN!RASTER!MSB	-
+B	vic4.ctrl_c	GS SUMMARY:VIC-IV@$D054	-
+B	vic4.spr_hgt_en	GS VIC-IV:SPRHGTEN	-
+B	vic4.spr_hgt	GS VIC-IV:SPRHGHT	-
+B	vic4.spr_x64_en	GS VIC-IV:SPRX64EN	-
+W	vic4.line_step	GS VIC-IV:LINESTEPLSB|GS VIC-IV:LINESTEPMSB	-
+B	vic4.chr_xscale	GS VIC-IV:CHRXSCL	-
+B	vic4.chr_yscale	GS VIC-IV:CHRYSCL	-
+B	vic4.sidebdr_lo	GS VIC-IV:SDBDRWD!LSB	-
+B	vic4.sidebdr_hi	GS VIC-IV:SDBDRWD!MSB	-
+B	vic4.chr_count	GS VIC-IV:CHRCOUNT.-	-
+B	vic4.spr_xsmsbs	GS VIC-IV:SPRXSMSBS	-
+B	vic4.scrnptr_lo	GS VIC-IV:SCRNPTRLSB	-
+B	vic4.scrnptr_hi	GS VIC-IV:SCRNPTRMSB	-
+B	vic4.scrnptr_bank	GS VIC-IV:SCRNPTRBNK	-
+B	vic4.scrnptr_mb	GS VIC-IV:SCRNPTRMB	-
+W	vic4.colptr	GS VIC-IV:COLPTRLSB|GS VIC-IV:COLPTRMSB	-
+B	vic4.debug_66	GS $D066.0-4	-
+R	vic4.debug_67	GS DEBUG:SBPDEBUG	-
+B	vic4.charptr_lo	GS VIC-IV:CHARPTRLSB	-
+B	vic4.charptr_hi	GS VIC-IV:CHARPTRMSB	-
+B	vic4.charptr_bank	GS VIC-IV:CHARPTRBNK	-
+B	vic4.spr16_en	GS VIC-IV:SPR16EN	-
+B	vic4.sprptr_lo	GS VIC-IV:SPRPTRADRLSB	-
+B	vic4.sprptr_hi	GS VIC-IV:SPRPTRADRMSB	-
+B	vic4.sprptr_bank	GS VIC-IV:SPRPTRBNK	-
+B	vic4.rasline0	GS VIC-IV:RASLINE0	-
+B	vic4.palsel	GS NONE:VIC-IV	-
+B	vic4.bp16_en	GS VIC-IV:BP16ENS	-
+B	vic4.spr_yadj	GS VIC-IV:SPRYADJ	-
+B	vic4.alphadelay	GS VIC-IV:ALPHADELAY	-
+B	vic4.spr_alpha_en	GS VIC-IV:SPRENALPHA	-
+B	vic4.spr_alpha_val	GS VIC-IV:SPRALPHAVAL	-
+B	vic4.spr_v400_en	GS VIC-IV:SPRENV400	-
+B	vic4.spr_ymsbs	GS VIC-IV:SPRYMSBS	-
+B	vic4.spr_ysmsbs	GS VIC-IV:SPRYSMSBS	-
+B	vic4.rascmp_lo	GS VIC-IV:RASCMP	-
+B	vic4.rascmp_hi	GS VIC-IV:RASCMP!MSB	-
+B	vic4.disp_rows	GS VIC-IV:DISP!ROWS	-
+B	vic4.bitpbank	GS VIC-IV:BIT!PBANK	-
+B	vic4.debug_7d[0]	GS DEBUG:DEBUGX.-	-
+B	vic4.debug_7d[1]	GS DEBUG:DEBUGY.-	-
+B	vic4.debug_7d[2]	GS DEBUG:DEBUGX.0-3	-
+B	vic4_palette.red[{n}]	C65 VIC-III:PALRED+{n}	n=0..255
+B	vic4_palette.green[{n}]	C65 VIC-III:PALGREEN+{n}	n=0..255
+B	vic4_palette.blue[{n}]	C65 VIC-III:PALBLUE+{n}	n=0..255
+B	io_key	GS VIC-IV:KEY	-
+B	dmagic.addr_lsb_trig	C65 DMA:ADDRLSBTRIG	-
+B	dmagic.addr_msb	C65 DMA:ADDRMSB	-
+B	dmagic.addr_bank	C65 DMA:ADDRBANK	-
+B	dmagic.mode	GS DMA:EN018B	-
+B	dmagic.addr_mb	GS DMA:ADDRMB	-
+B	dmagic.etrig	GS DMA:ETRIG	-
+B	dmagic.etrig_mapped	GS DMA:ETRIGMAPD	-
+B	dmagic.etrig_inline	GS DMA:ETRIGINLINE	-
+B	dmagic.addr_lsb	GS DMA:ADDRLSB	-
+R	dmagic.math_busy	GS MATH:MULBUSY	-
+B	dmagic.cpu_timing	GS CPU:BADLEN	-
+B	dmagic.audio_ctrl	GS DMA:AUDEN	-
+O	job.command	doc:appendix-dmagic.tex:105:val	-
+O	job.count	doc:appendix-dmagic.tex:106:val|doc:appendix-dmagic.tex:107:val	-
+O	job.src	doc:appendix-dmagic.tex:108:val|doc:appendix-dmagic.tex:109:val	-
+O	job.src_bank	doc:appendix-dmagic.tex:110:val	-
+O	job.dst	doc:appendix-dmagic.tex:111:val|doc:appendix-dmagic.tex:112:val	-
+O	job.dst_bank	doc:appendix-dmagic.tex:113:val	-
+O	job.sub_command	doc:appendix-dmagic.tex:114:val	-
+O	job.modulo	doc:appendix-dmagic.tex:115:val|doc:appendix-dmagic.tex:116:val	-
+B	cia1.pra	C64 CIA1:PORTA	-
+B	cia1.prb	C64 CIA1:PORTB	-
+B	cia1.ddra	C64 CIA1:DDRA	-
+B	cia1.ddrb	C64 CIA1:DDRB	-
+W	cia1.ta	C64 CIA1:TIMERA@$DC04|C64 CIA1:TIMERA@$DC05	-
+W	cia1.tb	C64 CIA1:TIMERB@$DC06|C64 CIA1:TIMERB@$DC07	-
+B	cia1.todt	C64 CIA1:TODJIF	-
+B	cia1.tods	C64 CIA1:TODSEC	-
+B	cia1.todm	C64 CIA1:TODMIN	-
+B	cia1.todh	C64 CIA1:TODHOUR	-
+B	cia1.sdr	C64 CIA1:SDR	-
+B	cia1.icr	C64 CIA1:IR	-
+B	cia1.cra	C64 CIA1:STRTA	-
+B	cia1.crb	C64 CIA1:STRTB	-
+B	cia2.pra	C64 CIA2:PORTA	-
+B	cia2.prb	C64 CIA2:PORTB	-
+B	cia2.ddra	C64 CIA2:DDRA	-
+B	cia2.ddrb	C64 CIA2:DDRB	-
+W	cia2.ta	C64 CIA2:TIMERA@$DD04|C64 CIA2:TIMERA@$DD05	-
+W	cia2.tb	C64 CIA2:TIMERB@$DD06|C64 CIA2:TIMERB@$DD07	-
+B	cia2.todt	C64 CIA2:TODJIF	-
+B	cia2.tods	C64 CIA2:TODSEC	-
+B	cia2.todm	C64 CIA2:TODSEC+1	-
+B	cia2.todh	C64 CIA2:TODHOUR	-
+B	cia2.sdr	C64 CIA2:SDR	-
+B	cia2.icr	C64 CIA2:IR	-
+B	cia2.cra	C64 CIA2:STRTA	-
+B	cia2.crb	C64 CIA2:STRTB	-
+W	sid1.voices[0].freq	GS SID:VOICE1!FRQLO|GS SID:VOICE1!FRQHI	-
+W	sid1.voices[0].pwm	GS SID:VOICE1!PWLO|GS SID:VOICE1!PWHI	-
+B	sid1.voices[0].ctrl	GS SID:VOICE1!CTRLGATE	-
+B	sid1.voices[0].attdec	GS SID:ENV1!DECDUR	-
+B	sid1.voices[0].susrel	GS SID:ENV1!RELDUR	-
+W	sid1.voices[1].freq	GS SID:VOICE2!FRQLO|GS SID:VOICE2!FRQHI	-
+W	sid1.voices[1].pwm	GS SID:VOICE2!PWLO|GS SID:VOICE2!PWHI	-
+B	sid1.voices[1].ctrl	GS SID:VOICE2!CTRLGATE	-
+B	sid1.voices[1].attdec	GS SID:ENV2!DECDUR	-
+B	sid1.voices[1].susrel	GS SID:ENV2!RELDUR	-
+W	sid1.voices[2].freq	GS SID:VOICE3!FRQLO|GS SID:VOICE3!FRQHI	-
+W	sid1.voices[2].pwm	GS SID:VOICE3!PWLO|GS SID:VOICE3!PWHI	-
+B	sid1.voices[2].ctrl	GS SID:VOICE3!CTRLGATE	-
+B	sid1.voices[2].attdec	GS SID:ENV3!DECDUR	-
+B	sid1.voices[2].susrel	GS SID:ENV3!RELDUR	-
+W	sid1.ffreq	GS SID:FLTR!CUTFRQLO|GS SID:FLTR!CUTFRQHI	-
+B	sid1.resfilt	GS SID:FLTR!V1OUT	-
+B	sid1.fmodevol	GS SID:FLTR!VOL	-
+R	sid1.potx	GS SID:PADDLE1	-
+R	sid1.poty	GS SID:PADDLE2	-
+R	sid1.random	GS SID:OSC3RNG	-
+R	sid1.env3	GS SID:ENV3OUT	-
+W	sid2.voices[0].freq	C64 SID#2+0|C64 SID#2+1	-
+W	sid2.voices[0].pwm	C64 SID#2+2|C64 SID#2+3	-
+B	sid2.voices[0].ctrl	C64 SID#2+4	-
+B	sid2.voices[0].attdec	C64 SID#2+5	-
+B	sid2.voices[0].susrel	C64 SID#2+6	-
+W	sid2.voices[1].freq	C64 SID#2+7|C64 SID#2+8	-
+W	sid2.voices[1].pwm	C64 SID#2+9|C64 SID#2+10	-
+B	sid2.voices[1].ctrl	C64 SID#2+11	-
+B	sid2.voices[1].attdec	C64 SID#2+12	-
+B	sid2.voices[1].susrel	C64 SID#2+13	-
+W	sid2.voices[2].freq	C64 SID#2+14|C64 SID#2+15	-
+W	sid2.voices[2].pwm	C64 SID#2+16|C64 SID#2+17	-
+B	sid2.voices[2].ctrl	C64 SID#2+18	-
+B	sid2.voices[2].attdec	C64 SID#2+19	-
+B	sid2.voices[2].susrel	C64 SID#2+20	-
+W	sid2.ffreq	C64 SID#2+21|C64 SID#2+22	-
+B	sid2.resfilt	C64 SID#2+23	-
+B	sid2.fmodevol	C64 SID#2+24	-
+R	sid2.potx	C64 SID#2+25	-
+R	sid2.poty	C64 SID#2+26	-
+R	sid2.random	C64 SID#2+27	-
+R	sid2.env3	C64 SID#2+28	-
+W	sid3.voices[0].freq	C64 SID#3+0|C64 SID#3+1	-
+W	sid3.voices[0].pwm	C64 SID#3+2|C64 SID#3+3	-
+B	sid3.voices[0].ctrl	C64 SID#3+4	-
+B	sid3.voices[0].attdec	C64 SID#3+5	-
+B	sid3.voices[0].susrel	C64 SID#3+6	-
+W	sid3.voices[1].freq	C64 SID#3+7|C64 SID#3+8	-
+W	sid3.voices[1].pwm	C64 SID#3+9|C64 SID#3+10	-
+B	sid3.voices[1].ctrl	C64 SID#3+11	-
+B	sid3.voices[1].attdec	C64 SID#3+12	-
+B	sid3.voices[1].susrel	C64 SID#3+13	-
+W	sid3.voices[2].freq	C64 SID#3+14|C64 SID#3+15	-
+W	sid3.voices[2].pwm	C64 SID#3+16|C64 SID#3+17	-
+B	sid3.voices[2].ctrl	C64 SID#3+18	-
+B	sid3.voices[2].attdec	C64 SID#3+19	-
+B	sid3.voices[2].susrel	C64 SID#3+20	-
+W	sid3.ffreq	C64 SID#3+21|C64 SID#3+22	-
+B	sid3.resfilt	C64 SID#3+23	-
+B	sid3.fmodevol	C64 SID#3+24	-
+R	sid3.potx	C64 SID#3+25	-
+R	sid3.poty	C64 SID#3+26	-
+R	sid3.random	C64 SID#3+27	-
+R	sid3.env3	C64 SID#3+28	-
+W	sid4.voices[0].freq	C64 SID#4+0|C64 SID#4+1	-
+W	sid4.voices[0].pwm	C64 SID#4+2|C64 SID#4+3	-
+B	sid4.voices[0].ctrl	C64 SID#4+4	-
+B	sid4.voices[0].attdec	C64 SID#4+5	-
+B	sid4.voices[0].susrel	C64 SID#4+6	-
+W	sid4.voices[1].freq	C64 SID#4+7|C64 SID#4+8	-
+W	sid4.voices[1].pwm	C64 SID#4+9|C64 SID#4+10	-
+B	sid4.voices[1].ctrl	C64 SID#4+11	-
+B	sid4.voices[1].attdec	C64 SID#4+12	-
+B	sid4.voices[1].susrel	C64 SID#4+13	-
+W	sid4.voices[2].freq	C64 SID#4+14|C64 SID#4+15	-
+W	sid4.voices[2].pwm	C64 SID#4+16|C64 SID#4+17	-
+B	sid4.voices[2].ctrl	C64 SID#4+18	-
+B	sid4.voices[2].attdec	C64 SID#4+19	-
+B	sid4.voices[2].susrel	C64 SID#4+20	-
+W	sid4.ffreq	C64 SID#4+21|C64 SID#4+22	-
+B	sid4.resfilt	C64 SID#4+23	-
+B	sid4.fmodevol	C64 SID#4+24	-
+R	sid4.potx	C64 SID#4+25	-
+R	sid4.poty	C64 SID#4+26	-
+R	sid4.random	C64 SID#4+27	-
+R	sid4.env3	C64 SID#4+28	-
+B	sid_mode	GS SID:SIDMODE	-
+B	m65_input.ascii_key	GS UARTMISC:ASCIIKEY	-
+B	m65_input.modifiers	GS UARTMISC:MDISABLE	-
+B	m65_input.ctrl	GS UARTMISC:WGTKEY	-
+R	m65_paddles.port_a_x	GS UARTMISC:POTAX	-
+R	m65_paddles.port_a_y	GS UARTMISC:POTAY	-
+R	m65_paddles.port_b_x	GS UARTMISC:POTBX	-
+R	m65_paddles.port_b_y	GS UARTMISC:POTBY	-
+R	input_key_peek()	GS UARTMISC:ASCIIKEY	-
+M	IO_KEY_MEGA65_1	GS VIC-IV:KEY#1	-
+M	IO_KEY_MEGA65_2	GS VIC-IV:KEY#2	-
+M	IO_KEY_C65_1	C65 VIC-III:KEY#1	-
+M	IO_KEY_C65_2	C65 VIC-III:KEY#2	-
+M	IO_KEY_ETH_1	GS ETH:KEY#1	-
+M	IO_KEY_ETH_2	GS ETH:KEY#2	-
+M	IO_KEY_C64	C64 VIC-II:KEY#1	-
+M	VIC2_CTRLA_FAST	C64 VIC-II:C128!FAST	C64 personality alias for D030 bit 0.
+M	VIC3_CTRLA_CRAM2K	C65 VIC-III:CRAM2K	-
+M	VIC3_CTRLA_EXTSYNC	C65 VIC-III:EXTSYNC	-
+M	VIC3_CTRLA_PAL	C65 VIC-III:PAL	-
+M	VIC3_CTRLA_ROM8	C65 VIC-III:ROM8	-
+M	VIC3_CTRLA_ROMA	C65 VIC-III:ROMA	-
+M	VIC3_CTRLA_ROMC	C65 VIC-III:ROMC	-
+M	VIC3_CTRLA_CROM9	C65 VIC-III:CROM9	-
+M	VIC3_CTRLA_ROME	C65 VIC-III:ROME	-
+M	VIC3_CTRLB_INT	C65 VIC-III:INT	-
+M	VIC3_CTRLB_MONO	C65 VIC-III:MONO	-
+M	VIC3_CTRLB_H1280	C65 VIC-III:H1280	-
+M	VIC3_CTRLB_V400	C65 VIC-III:V400	-
+M	VIC3_CTRLB_BPM	C65 VIC-III:BPM	-
+M	VIC3_CTRLB_ATTR	C65 VIC-III:ATTR	-
+M	VIC3_CTRLB_FAST	C65 VIC-III:FAST	-
+M	VIC3_CTRLB_H640	C65 VIC-III:H640	-
+M	VIC4_TBDRPOS_HI_MASK	GS VIC-IV:TBDRPOS.3-0	-
+M	VIC4_BBDRPOS_HI_MASK	GS VIC-IV:BBDRPOS.3-0	-
+M	VIC4_TEXTXPOS_HI_MASK	GS VIC-IV:TEXTXPOS.3-0	-
+M	VIC4_TEXTYPOS_HI_MASK	GS VIC-IV:TEXTYPOS.3-0	-
+M	VIC4_XPOS_HI_MASK	GS VIC-IV:XPOSMSB	-
+M	VIC4_XPOS_HI_DBLRR	GS VIC-IV:DBLRR	-
+M	VIC4_XPOS_HI_NORRDEL	GS VIC-IV:NORRDEL	-
+M	VIC4_FNRASTER_HI_MASK	GS VIC-IV:FN!RASTER!MSB	-
+M	VIC4_FNRASTER_HI_UPSCALE	GS VIC-IV:UPSCALE	-
+M	VIC4_FNRASTER_HI_SHDEMU	GS VIC-IV:SHDEMU	-
+M	VIC4_FNRASTER_HI_FNRST	GS VIC-IV:FNRST	-
+M	VIC4_SIDEBDR_HI_MASK	GS VIC-IV:SDBDRWD!MSB	-
+M	VIC4_SIDEBDR_HI_RSTDELEN	GS VIC-IV:RST!DELEN	-
+M	VIC4_SIDEBDR_HI_HOTREG	GS VIC-IV:HOTREG	-
+M	VIC4_SCRNPTR_MB_MASK	GS VIC-IV:SCRNPTRMB	-
+M	VIC4_SCRNPTR_CHRCOUNT_HI	GS VIC-IV:CHRCOUNT.4-5	-
+M	VIC4_SCRNPTR_FCOLMCM	GS VIC-IV:FCOLMCM	-
+M	VIC4_SCRNPTR_EXGLYPH	GS VIC-IV:EXGLYPH	-
+M	VIC4_SPRPTR_BANK_MASK	GS VIC-IV:SPRPTRBNK	-
+M	VIC4_SPRPTR_PTR16	GS VIC-IV:SPR!PTR16	-
+M	VIC4_RASLINE0_MASK	GS VIC-IV:RASLINE0	-
+M	VIC4_RASLINE0_VGAHDTV	GS VIC-IV:VGAHDTV	-
+M	VIC4_RASLINE0_NTSC	GS VIC-IV:PALNTSC	-
+M	VIC4_PALSEL_ALT_MASK	GS VIC-IV:ABTPALSEL	-
+M	VIC4_PALSEL_SPR_MASK	GS VIC-IV:SPRPALSEL	-
+M	VIC4_PALSEL_TEXT_MASK	GS VIC-IV:BTPALSEL	-
+M	VIC4_PALSEL_CPU_MASK	GS VIC-IV:MAPEDPAL	-
+M	VIC4_ALPHADELAY_MASK	GS VIC-IV:ALPHADELAY	-
+M	VIC4_RASTERHEIGHT_MASK	GS VIC-IV:RASTERHEIGHT	-
+M	VIC4_RASCMP_HI_MASK	GS VIC-IV:RASCMP!MSB	-
+M	VIC4_RASCMP_HI_SPTRCONT	GS VIC-IV:SPTR!CONT	-
+M	VIC4_RASCMP_HI_CHARY16	GS VIC-IV:CHARY16	-
+M	VIC4_RASCMP_HI_EXTIRQS	GS VIC-IV:EXTIRQS	-
+M	VIC4_RASCMP_HI_FNRSTCMP	GS VIC-IV:FNRST!CMP	-
+M	VIC4_BITPBANK_MASK	GS VIC-IV:BIT!PBANK	-
+M	VIC4_BITPBANK_HSYNCP	GS VIC-IV:HSYNCP	-
+M	VIC4_BITPBANK_VSYNCP	GS VIC-IV:VSYNCP	-
+M	VIC4_CTRLC_CHR16	GS VIC-IV:CHR16	-
+M	VIC4_CTRLC_FCLRLO	GS VIC-IV:FCLRLO	-
+M	VIC4_CTRLC_FCLRHI	GS VIC-IV:FCLRHI	-
+M	VIC4_CTRLC_SMTH	GS VIC-IV:SMTH	-
+M	VIC4_CTRLC_SPRH640	GS VIC-IV:SPR!H640	-
+M	VIC4_CTRLC_PALEMU	GS VIC-IV:PALEMU	-
+M	VIC4_CTRLC_VFAST	GS VIC-IV:VFAST	-
+M	VIC4_CTRLC_ALPHEN	GS VIC-IV:ALPHEN	-
+M	DMA_ADDRBANK_MASK	C65 DMA:ADDRBANK	-
+M	DMA_MODE_F018B	GS DMA:EN018B	-
+M	DMA_MODE_NOMBWRAP	GS DMA:NOMBWRAP	-
+M	DMA_MATH_MULBUSY	GS MATH:MULBUSY	-
+M	DMA_MATH_DIVBUSY	GS MATH:DIVBUSY	-
+M	CPU_TIMING_BADLEN	GS CPU:BADLEN	-
+M	CPU_TIMING_SLIEN	GS CPU:SLIEN	-
+M	CPU_TIMING_BRCOST	GS CPU:BRCOST	-
+M	CPU_TIMING_BADEXTRA_MASK	GS CPU:BADEXTRA	-
+M	CPU_TIMING_VDCSEN	GS MISC:VDCSEN	-
+M	AUDIO_CTRL_PWMPDM	GS AUDIO:PWMPDM	-
+M	AUDIO_CTRL_BLKTO_MASK	GS DMA:AUD!BLKTO	-
+M	AUDIO_CTRL_NOMIX	GS DMA:NOMIX	-
+M	AUDIO_CTRL_WRBLK	GS DMA:AUD!WRBLK	-
+M	AUDIO_CTRL_BLKD	GS DMA:BLKD	-
+M	AUDIO_CTRL_AUDEN	GS DMA:AUDEN	-
+M	DMA_CMD_COPY	doc:appendix-dmagic.tex:147:num	-
+M	DMA_CMD_MIX	doc:appendix-dmagic.tex:148:num	-
+M	DMA_CMD_SWAP	doc:appendix-dmagic.tex:149:num	-
+M	DMA_CMD_FILL	doc:appendix-dmagic.tex:150:num	-
+M	DMA_CMD_OP_MASK	doc:appendix-dmagic.tex:127:bits	-
+M	DMA_CMD_CHAIN	doc:appendix-dmagic.tex:128:bit	-
+M	DMA_CMD_YIELD	doc:appendix-dmagic.tex:129:bit	-
+M	DMA_SUB_SRC_LINEAR	doc:appendix-dmagic.tex:163:num	-
+M	DMA_SUB_SRC_MODULO	doc:appendix-dmagic.tex:164:num	-
+M	DMA_SUB_SRC_HOLD	doc:appendix-dmagic.tex:165:num	-
+M	DMA_SUB_SRC_MASK	doc:appendix-dmagic.tex:134:bits>>8	-
+M	DMA_SUB_DST_LINEAR	doc:appendix-dmagic.tex:163:num<<2	-
+M	DMA_SUB_DST_MODULO	doc:appendix-dmagic.tex:164:num<<2	-
+M	DMA_SUB_DST_HOLD	doc:appendix-dmagic.tex:165:num<<2	-
+M	DMA_SUB_DST_MASK	doc:appendix-dmagic.tex:135:bits>>8	-
+M	DMA_BANK_MASK	doc:appendix-dmagic.tex:182:bits	-
+M	DMA_BANK_HOLD	doc:appendix-dmagic.tex:183:bit	-
+M	DMA_BANK_MODULO	doc:appendix-dmagic.tex:184:bit	-
+M	DMA_BANK_DIRECTION	doc:appendix-dmagic.tex:185:bit	-
+M	DMA_BANK_IO	doc:appendix-dmagic.tex:186:bit	-
+M	DMA_OPT_END	iomapopt:End of options	-
+M	DMA_OPT_CROSS_MB	iomapopt:Enable src/dst addresses crossing MB boundaries.	-
+M	DMA_OPT_F018A	iomapopt:Use F018A list format	-
+M	DMA_OPT_F018B	iomapopt:Use F018B list format	-
+M	DMA_OPT_SRC_MB	iomapopt:Set MB of source address	-
+M	DMA_OPT_DST_MB	iomapopt:Set MB of destination address	-
+M	CIA_ICR_TA	C64 CIA1:TA	-
+M	CIA_ICR_TB	C64 CIA1:TB	-
+M	CIA_ICR_ALARM	C64 CIA1:ALRM	-
+M	CIA_ICR_SP	C64 CIA1:SP	-
+M	CIA_ICR_FLAG	C64 CIA1:FLG	-
+M	CIA_ICR_IR	C64 CIA1:IR	-
+M	CIA_ICR_SET	C64 CIA1:IR	-
+M	CIA_CR_START	C64 CIA1:STRTA	-
+M	CIA_CR_PBON	C64 CIA1:PBONA	-
+M	CIA_CR_OUTMODE	C64 CIA1:OMODA	-
+M	CIA_CR_ONESHOT	C64 CIA1:RMODA	-
+M	CIA_CR_FORCELOAD	C64 CIA1:LOAD	-
+M	CIA_JOY_UP	cc65:JOY_UP_MASK	-
+M	CIA_JOY_DOWN	cc65:JOY_DOWN_MASK	-
+M	CIA_JOY_LEFT	cc65:JOY_LEFT_MASK	-
+M	CIA_JOY_RIGHT	cc65:JOY_RIGHT_MASK	-
+M	CIA_JOY_FIRE	cc65:JOY_BTN_1_MASK	-
+M	CIA_JOY_MASK	cc65:JOY_UP_MASK;cc65:JOY_DOWN_MASK;cc65:JOY_LEFT_MASK;cc65:JOY_RIGHT_MASK;cc65:JOY_BTN_1_MASK	-
+M	SID_MODE_MASK	GS SID:SIDMODE	-
+M	SID_MODE_EXTRA_ENABLE	GS SID:SID!EX!ENA	-
+M	SID_MODE_RESETSRC_MASK	GS DEBUG:RESETSRC	-
+M	INPUT_MOD_LSHIFT	GS UARTMISC:MLSHFT	-
+M	INPUT_MOD_RSHIFT	GS UARTMISC:MRSHFT	-
+M	INPUT_MOD_CTRL	GS UARTMISC:MCTRL	-
+M	INPUT_MOD_MEGA	GS UARTMISC:MMEGA	-
+M	INPUT_MOD_ALT	GS UARTMISC:MALT	-
+M	INPUT_MOD_NOSCRL	GS UARTMISC:MSCRL	-
+M	INPUT_MOD_CAPS	GS UARTMISC:MCAPS	-
+M	INPUT_MOD_DISABLE	GS UARTMISC:MDISABLE	-
+M	INPUT_CTRL_WGTKEY	GS UARTMISC:WGTKEY	-
+M	INPUT_CTRL_PS2KEY	GS UARTMISC:PS2KEY	-
+M	INPUT_CTRL_PHYKEY	GS UARTMISC:PHYKEY	-
+M	INPUT_CTRL_VRTKEY	GS UARTMISC:VRTKEY	-
+M	INPUT_CTRL_PS2JOY	GS UARTMISC:PS2JOY	-
+M	INPUT_CTRL_JOYSWAP	GS UARTMISC:JOYSWAP	-
+M	INPUT_CTRL_LJOYA	GS UARTMISC:LJOYA	-
+M	INPUT_CTRL_LJOYB	GS UARTMISC:LJOYB	-
+S	io_select_mega65()	GS VIC-IV:KEY#1;GS VIC-IV:KEY#2	-
+S	io_select_c65()	C65 VIC-III:KEY#1;C65 VIC-III:KEY#2	-
+S	io_select_c64()	C64 VIC-II:KEY#1;C64 VIC-II:KEY#1	-
+S	input_key_pop()	GS UARTMISC:ASCIIKEY=00	-
+S	dmagic_start_enhanced(0x08765432UL)	doc:memory.tex:1060:val=76;doc:memory.tex:1061:val=87;doc:memory.tex:1062:val=54;doc:memory.tex:1063:val=32	Physical address 0x08765432 exercises all four byte writes and overlap.
+S	dmagic_start_enhanced(0x08f65432UL)	doc:memory.tex:1060:val=76;doc:memory.tex:1061:val=8f;doc:memory.tex:1062:val=54;doc:memory.tex:1063:val=32	Set bit 23 to exercise the bank mask.
+R	vic4_raster_ctrl_read()	C64 VIC-II:RC8	-
+S	vic4_raster_ctrl_write(0x9b)	C64 VIC-II:RC8=9b	Full value with compare bit 8 set.
+R	vic4_raster_low_read()	C64 VIC-II:RC	-
+S	vic4_raster_compare_low(0x73)	C64 VIC-II:RC=73	-
+R	vic4_irq_status()	C64 VIC-II:RIRQ	-
+S	vic4_irq_ack(0x01)	C64 VIC-II:RIRQ=01	Write one bit without a read.
+R	cia_icr_read(cia1)	C64 CIA1:IR	-
+R	cia_icr_read(cia2)	C64 CIA2:IR	-
+S	cia_icr_write_mask(cia1, 0x81)	C64 CIA1:IR=81	-
+S	cia_icr_write_mask(cia2, 0x01)	C64 CIA2:IR=01	-

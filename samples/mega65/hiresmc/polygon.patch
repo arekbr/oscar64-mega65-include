@@ -1,0 +1,39 @@
+--- polygon.c
++++ polygon.c
+@@ -1,2 +1 @@
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+-#include <c64/vic.h>
+@@ -8 +7 @@
+-#define Color1	((char *)0xc800)
++#define Color1	((char *)0x8400)
+@@ -10 +9 @@
+-#define Hires	((char *)0xe000)
++#define Hires	((char *)0xa000)
+@@ -16,2 +15 @@
+-	mmap_trampoline();
+-	mmap_set(MMAP_RAM);
++	demo_begin();
+@@ -23,3 +21 @@
+-	mmap_set(MMAP_NO_ROM);
+-
+-	vic_setmode(VICM_HIRES_MC, Color1, Hires);
++	video_bitmap_set((word)Color1, (word)Hires, 0, true);
+@@ -27,2 +23,2 @@
+-	vic.color_back = VCOL_BLACK;
++	vic4.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_border = VCOL_BLACK;
+@@ -32,11 +28,8 @@
+ 
+ void done(void)
+ {
+-	mmap_set(MMAP_ROM);
+ 
+-	getch();
+-
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
++	demo_end();
+ }
+ 
+ int main(void)

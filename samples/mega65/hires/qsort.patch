@@ -1,0 +1,70 @@
+--- qsort.c
++++ qsort.c
+@@ -1,2 +1 @@
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+-#include <c64/vic.h>
+@@ -8 +6,0 @@
+-#include <time.h>
+@@ -10,2 +8,2 @@
+-#define Color	((char *)0xd000)
+-#define Hires	((char *)0xe000)
++#define Color	((char *)0x8400)
++#define Hires	((char *)0xa000)
+@@ -17,2 +15 @@
+-	mmap_trampoline();
+-	mmap_set(MMAP_RAM);
++	demo_begin();
+@@ -23,3 +20 @@
+-	mmap_set(MMAP_NO_ROM);
+-
+-	vic_setmode(VICM_HIRES, Color, Hires);
++	video_bitmap_set((word)Color, (word)Hires, 0, false);
+@@ -27 +22 @@
+-	vic.color_border = VCOL_WHITE;
++	vic4.color_border = VCOL_WHITE;
+@@ -31,14 +26,13 @@
+ 
+ void done(void)
+ {
+-	mmap_set(MMAP_ROM);
+ 
+-	getch();
+-
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
++	demo_end();
+ }
+ 
+ char field[160];
++static word frames;
++static byte raster_high;
+ 
+ void fill(void)
+ {
+@@ -59,6 +53,10 @@
+ 
+ void draw(unsigned i)
+ {
++	byte high = vic4_raster_ctrl_read() & 0x80;
++	if (!high && raster_high)
++		++frames;
++	raster_high = high;
+ 	bmu_line(&Screen, 2 * i, 0, 2 * i, field[i], 0x00, LINOP_SET);
+ 	bmu_line(&Screen, 2 * i, field[i], 2 * i, 160, 0xff, LINOP_SET);
+ }
+@@ -103,12 +101,12 @@
+ 	for(int i=0; i<160; i++)
+ 		draw(i);
+ 
+-	clock_t	t0 = clock();
++	frames = 0;
++	demo_checkpoint(0x31);
+ 	partition(0, 159);
+-	clock_t	t1 = clock();
+ 
+ 	char	t[20];
+-	sprintf(t, "TIME : %.1f SECS.", (float)(t1 - t0) / 60);
++	sprintf(t, "TIME : %.1f SECS.", (float)frames / ((vic4.rasline0 & VIC4_RASLINE0_NTSC) ? 60 : 50));
+ 	bmu_put_chars(&Screen, 4, 170, t, strlen(t), BLTOP_COPY);
+ 
+ 	done();

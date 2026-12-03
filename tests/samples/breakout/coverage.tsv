@@ -1,0 +1,2 @@
+source	profile	oracle	runner
+samples/games/breakout.c	native	BASIC 65 boot, DMA font and PTR16 sprite assets, live paddle movement, firing, bricks and score	tests/samples/breakout/run.sh

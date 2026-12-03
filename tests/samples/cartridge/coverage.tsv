@@ -1,0 +1,7 @@
+source	profile	oracle	runner
+samples/memmap/easyflash.c	native	Cartridge autostart and six bank routines at the shared RAM address	tests/samples/cartridge/run.sh
+samples/memmap/easyflashcall.cpp	native	C++ arguments and nested calls restore the prior execution bank	tests/samples/cartridge/run.sh
+samples/memmap/easyflashlow.c	native	Low RAM startup, system font copied and console message visible	tests/samples/cartridge/run.sh
+samples/memmap/easyflashreloc.c	native	All six banks execute through relocated vector tables in RAM	tests/samples/cartridge/run.sh
+samples/memmap/easyflashshared.c	native	Shared routine continues across six successive bank replacements	tests/samples/cartridge/run.sh
+samples/memmap/magicdesk.c	native	Banked routine copied and executed, resident code resumes afterwards	tests/samples/cartridge/run.sh

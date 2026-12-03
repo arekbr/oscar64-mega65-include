@@ -1,0 +1,67 @@
+--- a/parallaxvscroll.c
++++ b/parallaxvscroll.c
+@@ -1,4 +1,4 @@
+-#include <c64/vic.h>
++#include "native.h"
+ #include <c64/rasterirq.h>
+ #include <string.h>
+ 
+@@ -7,7 +7,7 @@
+ 
+ // Custom font location
+ char * const Font = (char *)0xc000;
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // Lines to scroll in.  Chars 1 to 4 will be used for parallax
+ // There is no way to split the screen into horizontal regions, so this sample uses the character set to
+@@ -115,15 +115,16 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Fill screen with foreground
+-	memset(Color, VCOL_WHITE, 1000);
++	memset(Color, LESSON_WHITE, 1000);
+ 	memset(Screen, 0, 1000);
+ 
+-	vic.color_back = VCOL_BLACK;
+-	vic.color_border = VCOL_BLACK;
++	vic4.color_back = LESSON_BLACK;
++	vic4.color_border = LESSON_BLACK;
+ 
+ 	// Custom font and screen
+-	vic_setmode(VICM_TEXT, Screen, Font);
++	lesson_text((word)Screen, (word)Font, false);
+ 
+ 	// Init font data
+ 	memcpy(Font, CharSet, 40);
+@@ -135,7 +136,7 @@
+ 	for(;;)
+ 	{
+ 		// Wait for bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Next pixel row
+ 		i++;
+@@ -158,7 +159,7 @@
+ 		if (i == 8)
+ 		{	
+ 			i = 0;
+-			vic.ctrl1 = VIC_CTRL1_DEN | i;
++			lesson_scroll_y(i);
+ 
+ 			scroll_down();
+ 			fill_line(row);
+@@ -166,8 +167,8 @@
+ 		}
+ 		else
+ 		{
+-			vic.ctrl1 = VIC_CTRL1_DEN | i;
+-			vic_waitTop();
++			lesson_scroll_y(i);
++			lesson_wait_top();
+ 		}
+ 	}
+ 

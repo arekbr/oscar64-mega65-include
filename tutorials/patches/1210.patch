@@ -1,0 +1,36 @@
+--- a/scrollupfast.c
++++ b/scrollupfast.c
+@@ -1,7 +1,7 @@
+-#include <c64/vic.h>
++#include "native.h"
+ #include <stdlib.h>
+ 
+-char * const Screen = (char *)0x0400;
++char * const Screen = (char *)LESSON_SCREEN;
+ 
+ // Copy screen up racing the beam.
+ void scroll_up(void)
+@@ -37,18 +37,19 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	for(;;)
+ 	{
+ 		// Wait for bottom row with border color red
+-		vic.color_border = VCOL_RED;
+-		vic_waitBottom();
++		vic4.color_border = LESSON_RED;
++		lesson_wait_bottom();
+ 
+ 		// Border color black during copy
+-		vic.color_border = VCOL_BLACK;
++		vic4.color_border = LESSON_BLACK;
+ 		scroll_up();
+ 
+ 		// Border color white during fill of new row
+-		vic.color_border = VCOL_WHITE;
++		vic4.color_border = LESSON_WHITE;
+ 		fill_line();
+ 	}
+ 

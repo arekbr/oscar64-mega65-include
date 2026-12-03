@@ -1,0 +1,2 @@
+source	profile	oracle	runner
+samples/stdio/helloworld.c	native	Hello World and BASIC READY at O0 and O2	tests/samples/originals/run.sh

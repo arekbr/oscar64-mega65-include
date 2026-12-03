@@ -1,0 +1,125 @@
+--- a/vspritemuxirq.c
++++ b/vspritemuxirq.c
+@@ -1,7 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/rasterirq.h>
+-#include <c64/memmap.h>
+-#include <c64/sprites.h>
++#include "mux.h"
+ #include <string.h>
+ #include <oscar.h>
+ #include <math.h>
+@@ -14,74 +11,44 @@
+ // Screen memory
+ char * const Screen = (char *)0xc000;
+ 
+-char * const Font = (char *)0xd000;
++char * const Font = (char *)LESSON_FONT;
+ 
+-char * const Sprite = (char *)0xe000;
++char * const Sprite = (char *)LESSON_SPRITE_RAM;
+ 
+-__interrupt void sprmuxirq_call(void)
+-{
+-	vic.color_border++;
+-	vspr_update();
+-	rirq_sort(true);
+-	vic.color_border--;
+-}
+-
+-static RIRQCode	sprmuxrirq;
+ 
+ int main(void)
+ {
+-	// Ensure bank safety
+-	mmap_trampoline();
++	lesson_sprites();
+ 
+ 	// Copy char ROM into RAM
+-	mmap_set(MMAP_CHAR_ROM);
+-	memcpy(Font, Font, 2048);
++
++	dma_memory_copy_rom((word)Font, LESSON_ROM_FONT, 2048);
+ 
+ 	// Expand sprite images
+-	mmap_set(MMAP_RAM);
++
+ 	oscar_expand_lzo(Sprite, SpriteImage);
+ 
+-	mmap_set(MMAP_ROM);
+ 
+ 	// Move VIC into bank 0xc000 to 0xffff
+-	vic_setmode(VICM_TEXT, Screen, Font);
++	lesson_text((word)Screen, (word)Font, false);
+ 
+ 	// Clear screen
+ 	memset(Screen, ' ', 1000);
+ 
+ 	// Setup colors
+-	vic.color_border = VCOL_MED_GREY;
+-	vic.color_back = VCOL_MED_GREY;
+-	vic.spr_mcolor0 = VCOL_BLACK;
+-	vic.spr_mcolor1 = VCOL_WHITE;
+-
+-	// Init the raster IRQ system to use the kernal iterrupt vector
+-	rirq_init_kernal();
+-
+-	// initialize sprite multiplexer
+-	vspr_init(Screen);
+-
+-	rirq_build(&sprmuxrirq, 1);
+-	rirq_call(&sprmuxrirq, 0, sprmuxirq_call);
+-
+-	rirq_set(VSPRITES_MAX - 8, 250, &sprmuxrirq);
++	vic4.color_border = LESSON_MED_GREY;
++	vic4.color_back = LESSON_MED_GREY;
++	vic4.spr_mcolor0 = LESSON_BLACK;
++	vic4.spr_mcolor1 = LESSON_WHITE;
+ 
+ 	// initialize sprites
+ 	for(int i=0; i<24; i++)
+ 	{
+-		vspr_set(i, 0, 0, 128 + i, (i & 7) + 8);
++		lesson_mux_sprite(i, 0, 0, i, (i & 7) + 8);
+ 	}
+ 
+ 	// Enable multi color mode
+-	vic.spr_multi = 0xff;
+-
+-	// initial sort and update
+-	vspr_sort();
+-	vspr_update();
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
++	vic4.spr_multi = 0xff;
+ 
+ 	int spx[24], spy[24];
+ 
+@@ -97,19 +64,16 @@
+ 		j++;
+ 
+ 		// now wait for a safe spot to update the sprites
+-		vic.color_border = VCOL_YELLOW;
+-		vic_waitRange(50, 150);
+-		vic.color_border = VCOL_BLUE;
++		vic4.color_border = LESSON_YELLOW;
++		lesson_wait_line(50);
++		vic4.color_border = LESSON_BLUE;
+ 
+ 		// update the sprites
+ 		for(char i=0; i<24; i++)
+-			vspr_move(i, spx[i], spy[i]);
++			lesson_mux_position(i, spx[i], spy[i]);
+ 
+-		// sort virtual sprites by y position
+-		vspr_sort();
+-
+-		vic.color_border = VCOL_BLACK;
+-		vic_waitBottom();
++		vic4.color_border = LESSON_BLACK;
++		lesson_mux_display(24, true);
+ 	}
+ 
+ 	return 0;

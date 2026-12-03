@@ -1,0 +1,4 @@
+source	profile	oracle	runner
+samples/rasterirq/colorbars.c	native	Piętnaście uporządkowanych pasów z odczytu pikseli VIC-IV przez kilka rzeczywistych klatek	tests/samples/raster/run.sh
+samples/rasterirq/movingbars.c	native	Czerwony i żółty pas pojawiają się w różnych liniach po podmianie harmonogramu	tests/samples/raster/run.sh
+samples/rasterirq/openborder.c	native	Sprite w dolnym obszarze widoczny po zmianie granicy VIC-IV i ucięty w kontroli	tests/samples/raster/run.sh

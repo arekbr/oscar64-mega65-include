@@ -1,0 +1,107 @@
+--- maze3d.c
++++ maze3d.c
+@@ -1,8 +1,7 @@
+-#include <c64/joystick.h>
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
+-#include <c64/memmap.h>
+-#include <c64/rasterirq.h>
++#include "game_native.h"
++#include <mega65/dma_memory.h>
++#include <mega65/raster_schedule.h>
++
+ #include <stdlib.h>
+ #include <string.h>
+ #include <assert.h>
+@@ -66,10 +65,11 @@
+ 	FlipIndex = !FlipIndex;
+ 
+ 	// Wait until raster beam reaches bottom
+-	vic_waitBottom();
++	while (m65_raster_line() < 256)
++		;
+ 
+ 	// Change vic start address
+-	vic_setmode(VICM_TEXT, FlipIndex ? Screen0 : Screen1, Font);
++	game_screen((word)(FlipIndex ? Screen0 : Screen1));
+ 
+ 	// Copy the color ram in four chunks, to avoid
+ 	// colliding with the beam
+@@ -118,7 +118,7 @@
+ 	for(char sx=0; sx<40; sx+=4)
+ 	{
+ 		// Wait for the beam to be just below the first line
+-		vic_waitLine(58);
++		game_wait_line(58);
+ 
+ 		// Unroll for each row of screen and color ram
+ #assign ry 0
+@@ -153,7 +153,7 @@
+ {
+ 	for(char sx=40; sx>0; sx-=4)
+ 	{
+-		vic_waitLine(58);
++		game_wait_line(58);
+ #assign ry 0
+ #repeat		
+ 		for(char x=39; x>=4; x--)
+@@ -367,45 +367,29 @@
+ }
+ 
+ // Raster interrupts for ceiling and floor colors
+-RIRQCode	center, bottom;
++static const struct M65RasterWrite floor_color[] = {{ &vic4.color_back, VCOL_BLACK }};
++static const struct M65RasterWrite ceiling_color[] = {{ &vic4.color_back, VCOL_WHITE }};
++static const struct M65RasterEvent room_colors[] = {
++	{ 90, floor_color, 1 }, { 250, ceiling_color, 1 }
++};
+ 
+ int main(void)
+ {
+-	mmap_trampoline();
+-
+-	// Install character set
+-	mmap_set(MMAP_RAM);
+-	memcpy(Font, charset, 2048);
+-	mmap_set(MMAP_NO_BASIC);
++	game_begin_machine();
++
++	// The native VIC-IV can fetch the font from physical RAM under I/O.
++	if (!dma_memory_copy((word)Font, (word)charset, 2048))
++		return 1;
+ 
+ 	// Switch screen
+-	vic_setmode(VICM_TEXT, Screen0, Font);
++	game_text((word)Screen0, (word)Font, false);
+ 
+ 	// Change colors
+ 	vic.color_border = VCOL_BLACK;
+ 
+-	// initialize raster IRQ
+-	rirq_init(true);
+-
+-	// Build switch to scroll line IRQ
+-	rirq_build(&center, 1);
+-	// Change color for floor
+-	rirq_write(&center, 0, &vic.color_back, VCOL_BLACK);
+-	// Put it into the perspective focus point
+-	rirq_set(0, 50 + 2 * 20, &center);
+-
+-	// Build the switch to normal IRQ
+-	rirq_build(&bottom, 1);
+-	// Change color for ceiling
+-	rirq_write(&bottom, 0, &vic.color_back, VCOL_WHITE);
+-	// place this at the bottom
+-	rirq_set(1, 250, &bottom);
+-
+-	// sort the raster IRQs
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
++	if (!m65_raster_schedule_start(room_colors, 2))
++		return 1;
++	__asm volatile { cli }
+ 
+ 	// Block multiple rotations
+ 	bool	rotate = false;	

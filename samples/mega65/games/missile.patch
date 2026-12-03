@@ -1,0 +1,139 @@
+--- missile.c
++++ missile.c
+@@ -1,15 +1,13 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/sprites.h>
+-#include <c64/joystick.h>
+-#include <c64/rasterirq.h>
+-#include <c64/cia.h>
++#include "game_native.h"
++#include <mega65/bitmap.h>
++#include <mega65/raster_schedule.h>
++
+ #include <gfx/mcbitmap.h>
+ #include <string.h>
+ #include <stdlib.h>
+ 
+ // Make some room
+-#pragma region(main, 0x0a00, 0xc800, , , {code, data, bss, heap, stack} )
++#pragma region(main, 0x2080, GAME_SCREEN, , , {code, data, bss, heap, stack} )
+ 
+ // Sprite assets
+ const char MissileSprites[] = {
+@@ -22,11 +20,11 @@
+ };
+ 
+ // Graphics areas in bank 3
+-#define Color1	((char *)0xc800)
++#define Color1	((char *)GAME_SCREEN)
+ #define Color2	((char *)0xd800)
+-#define Hires	((char *)0xe000)
+-#define Sprites	((char *)0xd000)
+-#define Charset ((char *)0xd800)
++#define Hires	((char *)0xa000)
++#define Sprites	((char *)0xc000)
++#define Charset ((char *)0xc800)
+ 
+ // Joystick and crosshair control
+ volatile int		CrossX = 160, CrossY = 100;
+@@ -546,7 +544,7 @@
+ // Interrupt routine for joystick control, called by raster IRQ at bottom
+ // of screen
+ 
+-__interrupt void joy_interrupt()
++void joystick_frame(void)
+ {
+ //	vic.color_border++;
+ 	// Poll joystick
+@@ -794,22 +792,23 @@
+ }
+ 
+ // Interrupts for status line and joystick routine
+-RIRQCode	bottom, top;
++static const struct M65RasterWrite playfield[] = {
++	{ &vic4.charptr_hi, 0xa0 }, { &vic4.ctrl1, 0x3b }
++};
++static const struct M65RasterWrite status_line[] = {
++	{ &vic4.charptr_hi, 0xc8 }, { &vic4.ctrl1, 0x1b }
++};
++static const struct M65RasterEvent display[] = {
++	{ 60, playfield, 2 }, { 252, status_line, 2 }
++};
+ 
+ int main(void)
+ {
+-	// Activate trampoline
+-	mmap_trampoline();
+-
+-	// Disable CIA interrupts, we do not want interference
+-	// with our joystick interrupt
+-	cia_init();
+-
+-	// Copy assets
+-	mmap_set(MMAP_RAM);
++	game_begin_machine();
++
++	// Copy assets into native bank-zero RAM.
+ 	memcpy(Sprites, MissileSprites, 1024);
+ 	memcpy(Charset, MissileChars, 2048);
+-	mmap_set(MMAP_NO_ROM);
+ 
+ 	// Clean out screen space
+ 	memset(Color1, 0x18, 1000);
+@@ -817,12 +816,9 @@
+ 	memset(Hires, 0, 8000);
+ 	memset(Color2 + 40 * 23, 0x07, 80);
+ 
+-	// initialize raster IRQ
+-	rirq_init(true);
+-
+-	// Switch to hires mode
+-	vic_setmode(VICM_HIRES_MC, Color1, Hires);
+-	spr_init(Color1);
++	if (!video_bitmap_set((word)Color1, (word)Hires, 0, true))
++		return 1;
++	game_sprites((word)Sprites, 64);
+ 
+ 	// Black background and border
+ 	vic.color_back = VCOL_BLACK;
+@@ -837,32 +833,19 @@
+ 	// Init cross hair sprite
+ 	spr_set(0, true, CrossX + 14, CrossY + 40, 64, 1, false, false, false);
+ 
+-	// Build to multicolor highres at top of screen
+-	rirq_build(&top, 3);
+-	rirq_delay(&top, 10);
+-	rirq_write(&top, 1, &vic.ctrl1, VIC_CTRL1_BMM | VIC_CTRL1_DEN | VIC_CTRL1_RSEL | 3);
+-	rirq_write(&top, 2, &vic.memptr, 0x28);
+-	rirq_set(0, 57, &top);
+-
+-	// Switch to text mode for status line and poll joystick at bottom
+-	rirq_build(&bottom, 3);
+-	rirq_write(&bottom, 0, &vic.memptr, 0x27);
+-	rirq_write(&bottom, 1, &vic.ctrl1, VIC_CTRL1_DEN | VIC_CTRL1_RSEL | 3);
+-	rirq_call(&bottom, 2, joy_interrupt);
+-	rirq_set(1, 252, &bottom);
+-
+-	// sort the raster IRQs
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
++	if (!m65_raster_schedule_start(display, 2))
++		return 1;
++	__asm volatile { cli }
+ 
+ 	// start game state machine
+ 	game_state(GS_READY);
+ 	for(;;)
+ 	{
++		byte frame = m65_raster_schedule_frame();
++		joystick_frame();
+ 		game_loop();
+-		rirq_wait();
++		while (m65_raster_schedule_frame() == frame)
++			;
+ 	}
+ 
+ 	return 0;

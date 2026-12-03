@@ -1,0 +1,139 @@
+--- sprmux32.c
++++ sprmux32.c
+@@ -1,8 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
+-#include <c64/rasterirq.h>
+-#include <c64/memmap.h>
+-#include <c64/cia.h>
++#include "sprite_mux_demo.h"
+ 
+ static const sbyte sintab[256] = {
+ 	0, 2, 4, 7, 9, 11, 13, 15, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 55, 57, 59, 60, 
+@@ -26,101 +22,34 @@
+ 	85, 87, 89, 91, 93, 95, 96, 98, 100, 101, 103, 104, 106, 107, 108, 110, 111, 112, 113, 114, 115, 116, 116, 117, 118, 118, 119, 119, 119, 120, 120, 120
+ };
+ 
+-#define Screen ((char *)0x400)
+-
+-// make space until 0x2000 for code and data
+-
+-#pragma region( lower, 0x0a00, 0x2000, , , {code, data} )
+-
+-// then space for our sprite data
+-
+-#pragma section( spriteset, 0)
+-
+-#pragma region( spriteset, 0x2000, 0x2800, , , {spriteset} )
+-
+-// everything beyond will be code, data, bss and heap to the end
+-
+-#pragma region( main, 0x2800, 0xa000, , , {code, data, bss, heap, stack} )
+-
+-
+-// spriteset at fixed location
+-
+-#pragma data(spriteset)
+-
+-static const char spriteset[2048] = {
+-	#embed "../resources/digitsprites.bin"
++static const byte spriteset[1024] = {
++    #embed "digitsprites.bin"
+ };
+-
+-#pragma data(data)
+-
++#pragma align(spriteset, 64)
+ 
+ int main(void)
+ {
+-	// Disable interrupts while setting up
+-	__asm { sei };
++    sprite_demo_init(0, 0, 0);
++    word image = (word)spriteset / 64;
++    for (byte i = 0; i < 32; ++i) {
++        demo_sprites[i].image = image + (i & 15);
++        demo_sprites[i].color = (i & 7) + 8;
++    }
+ 
+-	// Kill CIA interrupts
+-	cia_init();
+-
+-	mmap_set(MMAP_NO_ROM);
+-
+-	// enable raster interrupt via direct path
+-	rirq_init(false);
+-
+-	// initialize sprite multiplexer
+-	vspr_init(Screen);
+-
+-	// initialize sprites
+-	for(char i=0; i<32; i++)
+-	{
+-		vspr_set(i, 30 + 8 * i, 220 - 4 * i, (unsigned)&(spriteset[0]) / 64 + (i & 15), (i & 7) + 8);
+-	}
+-
+-	// initial sort and update
+-	vspr_sort();
+-	vspr_update();
+-	rirq_sort();
+-
+-	// start raster IRQ processing
+-	rirq_start();
+-
+-	// Black screen
+-	vic.color_border = 0;
+-	vic.color_back = 0;
+-
+-	// animation loop
+-	unsigned j = 0, t = 0;
+-	unsigned k = 91;
+-	for(;;)
+-	{
+-		// Use MSB as start position
+-		j = t << 8;
+-
+-		// Unroll movement loop for performance
+-		#pragma unroll(full)
+-		for(char i=0; i<32; i++)
+-		{
+-			vspr_move(i, 170 + costab[((j >> 8) + 8 * i) & 255], 140 + sintab[(t + 8 * i) & 255]);
+-			j += k;
+-		}
+-
+-		// Advance animation
+-		t+=3;
+-		k++;
+-
+-		// sort virtual sprites by y position
+-		vspr_sort();
+-
+-		// wait for raster IRQ to reach and of frame
+-		rirq_wait();
+-
+-		// update sprites back to normal and set up raster IRQ for sprites 8 to 31
+-		vspr_update();
+-
+-		// sort raster IRQs
+-		rirq_sort();
+-
+-	}
+-
+-	return 0;
++    word t = 0;
++    word k = 91;
++    for (;;) {
++        word j = t << 8;
++        for (byte i = 0; i < 32; ++i) {
++            demo_sprites[i].x = 170 + costab[((j >> 8) + 8 * i) & 255];
++            demo_sprites[i].y = 140 + sintab[(t + 8 * i) & 255];
++            j += k;
++        }
++        show_sprites(32, 21);
++        if (t == 0) sprite_phase(1, t);
++        if (t == 39) sprite_phase(2, t);
++        t += 3;
++        ++k;
++    }
++    return 0;
+ }

@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+/tests/ref/cc65/
+/tests/ref/core/
+/tests/ref/llvm-mos/
+/tests/ref/user-guide/

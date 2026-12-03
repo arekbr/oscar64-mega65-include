@@ -1,0 +1,8 @@
+source	profile	oracle	runner
+samples/rasterirq/autocrawler.c	native	Ten sam tekst przesuwa się wyłącznie w ostatnim wierszu dzięki IRQ przy bezczynnym kodzie głównym	tests/samples/native_scroll/run.sh
+samples/rasterirq/textcrawler.c	native	Ten sam tekst przesuwa się wyłącznie w ostatnim wierszu z kopią w kodzie głównym i przełączeniem VIC-IV w IRQ	tests/samples/native_scroll/run.sh
+samples/scrolling/bigfont.c	native	DMA kopiuje 2048 bajtów ROM-u znaków, a rozwinięte glify przesuwają się w szesnastu kolorowych wierszach	tests/samples/native_scroll/run.sh
+samples/scrolling/cgrid8way.c	native	Wejście CIA1 przesuwa wspólne kafle w obu osiach i zmienia żywy kadr VIC-IV	tests/samples/native_scroll/run.sh
+samples/scrolling/colorram.c	native	Zmienia się 16 kolorów fizycznego Color RAM oraz widoczna przewijana płaszczyzna znaków	tests/samples/native_scroll/run.sh
+samples/scrolling/grid2d.c	native	Oba początki znaków przesuwają się, a zmiany kafli na obrazie pozostają poniżej stałego pięciowierszowego obszaru	tests/samples/native_scroll/run.sh
+samples/scrolling/tunnel.c	native	Zmiana ścian w natywnym ekranie 40×25 i przewijany czarno-żółty kadr	tests/samples/native_scroll/run.sh

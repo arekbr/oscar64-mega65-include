@@ -1,0 +1,105 @@
+--- a/fastscrolltileset.c
++++ b/fastscrolltileset.c
+@@ -1,7 +1,6 @@
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+ #include <oscar.h>
+ #include <conio.h>
+ 
+@@ -9,10 +8,10 @@
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xd000;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ #define GRID_WIDTH	30
+ #define GRID_HEIGHT	30
+@@ -44 +43 @@ void tile_remap(void)
+-	for(char i=0; i<16; i++)
++	for(char i=0; i<sizeof(PipTiles) / 16; i++)
+@@ -182,32 +181,30 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
+ 
+ 	// Swap in all RAM
+-	mmap_set(MMAP_RAM);
+ 
+ 	oscar_expand_lzo(Charset, PipeFont);
+ 
+ 	// Swap ROM back in
+-	mmap_set(MMAP_ROM);
+ 
+ 	tile_remap();
+ 
+ 	// Clear screen, prepare color area for multicolor
+-	memset(Color, VCOL_BLUE + 8, 1000);
++	memset(Color, LESSON_BLUE + 8, 1000);
+ 	memset(Screen, 0, 1000);
+ 
+ 	// Background and border black
+-	vic.color_border = VCOL_MED_GREY;
+-	vic.color_back = VCOL_MED_GREY;
+-	vic.color_back1 = VCOL_BLACK;
+-	vic.color_back2 = VCOL_WHITE;
++	vic4.color_border = LESSON_MED_GREY;
++	vic4.color_back = LESSON_MED_GREY;
++	vic4.color_back1 = LESSON_BLACK;
++	vic4.color_back2 = LESSON_WHITE;
+ 
+ 	// Set VIC to show custom screen with custom charset and multicolor
+-	vic_setmode(VICM_TEXT_MC, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, true);
+ 
+ 	// Position in pixel
+ 	int ix = 0, iy = 0;
+@@ -218,7 +215,7 @@
+ 	for(;;)
+ 	{
+ 		// Check if user pressed key
+-		char ch = getchx();
++		char ch = lesson_getchx();
+ 
+ 		// Accelerate based on input
+ 		switch (ch)
+@@ -254,21 +251,21 @@
+ 		}
+ 
+ 		// Wait for raster to reach bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Timing feedback
+-		vic.color_border++;
++		vic4.color_border++;
+ 
+ 		// Adjust scroll registers
+-		vic.ctrl2 = ((ix & 7) ^ 7) | VIC_CTRL2_MCM;
+-		vic.ctrl1 = VIC_CTRL1_DEN | ((iy & 7) ^ 7);
++		lesson_scroll_x(((ix & 7) ^ 7));
++		lesson_scroll_y(((iy & 7) ^ 7));
+ 
+ 		// Complete refill of screen, could be limited to cases where
+ 		// actual char position changes
+ 		fill_screen(ix >> 3, iy >> 3);
+ 
+-		vic.color_border--;
++		vic4.color_border--;
+ 	}
+ 
+ 	return 0;
+-}
+\ No newline at end of file
++}

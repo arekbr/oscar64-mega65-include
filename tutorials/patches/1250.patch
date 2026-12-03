@@ -1,0 +1,49 @@
+--- a/scrolldown.c
++++ b/scrolldown.c
+@@ -1,7 +1,7 @@
+-#include <c64/vic.h>
++#include "native.h"
+ #include <stdlib.h>
+ 
+-char * const Screen = (char *)0x0400;
++char * const Screen = (char *)LESSON_SCREEN;
+ 
+ 
+ // Scroll down by one char, split into two sections
+@@ -50,12 +50,13 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Pixel offset from 0..7
+ 	char i = 0;
+ 	for(;;)
+ 	{
+ 		// Wait for raster to reach bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Advance by one pixel
+ 		i++;
+@@ -65,7 +66,7 @@
+ 		{	
+ 			// Reset counter and scroll register
+ 			i = 0;
+-			vic.ctrl1 = VIC_CTRL1_DEN | i;
++			lesson_scroll_y(i);
+ 
+ 			// Scroll by one char down
+ 			scroll_down();
+@@ -74,10 +75,10 @@
+ 		else
+ 		{
+ 			// Update scroll register, hide bottom row			
+-			vic.ctrl1 = VIC_CTRL1_DEN | i;
++			lesson_scroll_y(i);
+ 
+ 			// Wait for raster to leave bottom region of screen
+-			vic_waitTop();
++			lesson_wait_top();
+ 		}
+ 	}
+ 

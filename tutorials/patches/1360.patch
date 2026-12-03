@@ -1,0 +1,68 @@
+--- a/bouncingsprite.c
++++ b/bouncingsprite.c
+@@ -1,5 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
++#include "native.h"
+ #include <string.h>
+ #include <stdlib.h>
+ #include <fixmath.h>
+@@ -29,10 +28,9 @@
+ };
+ 
+ // Screen memory
+-char * const Screen = (char *)0x0400;
+ 
+ // Unused system memory for sprite image
+-char * const Sprite = (char *)0x0380;
++char * const Sprite = (char *)LESSON_SPRITE_RAM;
+ 
+ 
+ struct RefSprite
+@@ -51,11 +49,11 @@
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	// Copy sprite image into VIC available area
+ 	memcpy(Sprite, SpriteImage, 64);
+ 
+ 	// Initialize sprite data structures
+-	spr_init(Screen);
+ 
+ 	for(char i=0; i<8; i++)
+ 	{
+@@ -68,13 +66,13 @@
+ 		sprites[i].vy = rand() % 101 - 50;
+ 
+ 		// Initialize sprite
+-		spr_set(i, true, 24 + (sprites[i].sx >> FBITS), 50 + (sprites[i].sy >> FBITS), (unsigned)Sprite / 64, i + 7, false, false, false);
++		lesson_sprite_set(i, true, 24 + (sprites[i].sx >> FBITS), 50 + (sprites[i].sy >> FBITS), (unsigned)Sprite / 64, i + 7, false, false, false);
+ 	}
+ 
+ 	while (true)
+ 	{
+ 		// Read collision flags from VIC status
+-		char collflags = vic.spr_sprcol;
++		char collflags = vic4.spr_sprcol;
+ 			
+ 		for(char i=0; i<8; i++)
+ 		{
+@@ -97,7 +95,7 @@
+ 				sprites[i].sy = sy;
+ 
+ 			// Update sprite position
+-			spr_move(i, 24 + (sprites[i].sx >> FBITS), 50 + (sprites[i].sy >> FBITS));
++			m65_sprite_move(i, 24 + (sprites[i].sx >> FBITS), 50 + (sprites[i].sy >> FBITS));
+ 
+ 			// Check if sprite in collision set
+ 			if (collflags & (1 << i))
+@@ -152,7 +150,7 @@
+ 		}
+ 
+ 		// Wait one frame
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	return 0;

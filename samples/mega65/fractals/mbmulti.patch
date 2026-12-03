@@ -1,0 +1,46 @@
+--- mbmulti.c
++++ mbmulti.c
+@@ -1,11 +1,10 @@
+ #include <string.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "bitmap_demo.h"
+ #include <conio.h>
+ 
+ // Address of hires buffer and color buffers
+-#define Screen	((char *)0xe000)
+-#define Color	((char *)0xc800)
++#define Screen	((char *)0xa000)
++#define Color	((char *)0x8400)
+ #define Color2	((char *)0xd800)
+ 
+ // Bit patterns for eight different color pairs
+@@ -26,2 +24,0 @@
+-	// Install the IRQ trampoline
+-	mmap_trampoline();
+@@ -29,2 +26 @@
+-	// Turn of the kernal ROM
+-	mmap_set(MMAP_NO_ROM);
++	demo_begin();
+@@ -33 +29 @@
+-	vic_setmode(VICM_HIRES_MC, Color, Screen);
++	video_bitmap_set((word)Color, (word)Screen, 0, true);
+@@ -36 +32 @@
+-	vic.color_back = 0x00;
++	vic4.color_back = 0x00;
+@@ -81,14 +77,7 @@
+ 		}
+ 	}
+ 
+-	// Re-enable the kernal
+-	mmap_set(MMAP_NO_BASIC);
+-
+-	// Wait for key press
+-	getch();	
+-
+-	// Restore VIC state
+-	vic_setmode(VICM_TEXT, (char *)0x0400, (char *)0x1000);
++	demo_end();
+ 
+ 	return 0;
+ }

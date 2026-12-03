@@ -1,0 +1,68 @@
+--- a/vectoranimdbuff.cpp
++++ b/vectoranimdbuff.cpp
+@@ -1,14 +1,15 @@
+-#include <c64/memmap.h>
+-#include <c64/vic.h>
++#define LESSON_CUSTOM_LAYOUT
++#include "native.h"
++#include <mega65/bitmap.h>
+ #include <gfx/bitmap.h>
+ #include <math.h>
+ #include <fixmath.h>
+ #include <string.h>
+ 
+-#pragma region( main, 0x0880, 0x8c00, , , {code, data, bss, heap, stack } )
++#pragma region(main, 0x2080, 0x8c00, , , {code, data, bss, heap, stack})
+ 
+ // Display buffer
+-char * const Colors[] = {(char *)0xd000, (char *)0x8c00};
++char * const Colors[] = {(char *)LESSON_SCREEN, (char *)0x8c00};
+ char * const Hires[] = {(char *)0xe000, (char *)0xa000};
+ 
+ // Bitmap for display screen
+@@ -18,22 +19,21 @@
+ void init(void)
+ {
+ 	// Prepare IRQ trampoline, so we can use the RAM under the kernal
+-	mmap_trampoline();
++
+ 
+ 	// Switch to RAM to init bitmap and screen
+-	mmap_set(MMAP_RAM);
++
+ 
+ 	memset(Colors[0], 0x01, 1000);
+ 	memset(Hires[0], 0x00, 8000);
+ 	memset(Colors[1], 0x01, 1000);
+ 	memset(Hires[1], 0x00, 8000);
+ 
+-	mmap_set(MMAP_NO_ROM);
+ 
+ 	// Set hires bitmap mode
+-	vic_setmode(VICM_HIRES, Colors[1], Hires[1]);
++	video_bitmap_set((word)Colors[1], (word)Hires[1], 0, false);
+ 
+-	vic.color_border = VCOL_WHITE;
++	vic4.color_border = LESSON_WHITE;
+ 
+ 	bm_init(&Screen[0], Hires[0], 40, 25);	
+ 	bm_init(&Screen[1], Hires[1], 40, 25);	
+@@ -102,6 +102,7 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	init();
+ 
+ 	// Five star uses 10 vertices, we need two of them for the delay
+@@ -124,8 +125,8 @@
+ 			// Draw new vertices
+ 			drawCorners(Screen + (i & 1), c[i & 1], 10);
+ 
+-			vic_waitBottom();
+-			vic_setmode(VICM_HIRES, Colors[i & 1], Hires[i & 1]);
++			lesson_wait_bottom();
++			video_bitmap_set((word)Colors[i & 1], (word)Hires[i & 1], 0, false);
+ 
+ 			clear = true;
+ 		}

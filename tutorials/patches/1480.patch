@@ -1,0 +1,138 @@
+--- a/parallaxtilescroll.c
++++ b/parallaxtilescroll.c
+@@ -1,7 +1,4 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+-#include <c64/joystick.h>
+-#include <c64/sprites.h>
++#include "native.h"
+ #include <oscar.h>
+ #include <string.h>
+ 
+@@ -9,13 +6,13 @@
+ char * const Screen = (char *)0xc000;
+ 
+ // Custom spriteset address
+-char * const Sprites = (char *)0xd000;
++char * const Sprites = (char *)LESSON_SPRITE_RAM;
+ 
+ // Custom charset address
+-char * const Charset = (char *)0xc800;
++char * const Charset = (char *)LESSON_FONT;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // The charpad resource in lz compression, without the need
+ // for binary export
+@@ -120,25 +117,22 @@
+ 
+ int main(void)
+ {
++	lesson_sprites();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
+-
+-	mmap_set(MMAP_RAM);
++
+ 
+ 	// Expand charset
+ 	oscar_expand_lzo(Sprites, SpriteImages);
+ 
+-	mmap_set(MMAP_ROM);
+ 
+ 	// Expand charset
+ 	oscar_expand_lzo(Charset, IslandFont);
+ 
+ 	// Clear screen, prepare color area for multicolor
+-	memset(Color, VCOL_WHITE + 8, 1000);
++	memset(Color, LESSON_WHITE + 8, 1000);
+ 	memset(Screen, 0, 1000);
+ 
+-	spr_init(Screen);
+ 
+ 	// We have two sets of background 2x2 chars, one with and
+ 	// one without shadows
+@@ -164,13 +158,13 @@
+ 	}
+ 
+ 	// Background and border colors
+-	vic.color_border = VCOL_LT_BLUE;
+-	vic.color_back = VCOL_LT_BLUE;
+-	vic.color_back1 = VCOL_BLACK;
+-	vic.color_back2 = VCOL_LT_GREY;
++	vic4.color_border = LESSON_LT_BLUE;
++	vic4.color_back = LESSON_LT_BLUE;
++	vic4.color_back1 = LESSON_BLACK;
++	vic4.color_back2 = LESSON_LT_GREY;
+ 
+ 	// Set VIC to show custom screen with custom charset and multicolor
+-	vic_setmode(VICM_TEXT_MC, Screen, Charset);
++	lesson_text((word)Screen, (word)Charset, true);
+ 
+ 	// Starting tile offset, scrolling down
+ 	char tiley = 192;
+@@ -192,19 +186,19 @@
+ 	copy_screen(0, 0);
+ 
+ 	// Init ship sprite
+-	vic.spr_mcolor0 = VCOL_BLACK;
+-	vic.spr_mcolor1 = VCOL_WHITE;
+-
+-	spr_set(0, true, spx, spy, 65, VCOL_ORANGE, true, false, false);
++	vic4.spr_mcolor0 = LESSON_BLACK;
++	vic4.spr_mcolor1 = LESSON_WHITE;
++
++	lesson_sprite_set(0, true, spx, spy, LESSON_SPRITE_RAM / 64 + 1, LESSON_ORANGE, true, false, false);
+ 
+ 	for(;;)
+ 	{
+ 		// Read joystick
+-		joy_poll(0);
++		struct LessonJoystick joystick = lesson_joystick();
+ 
+ 		// Move ship by joystick
+-		spx += 2 * joyx[0];
+-		spy += 2 * joyy[0];
++		spx += 2 * joystick.x;
++		spy += 2 * joystick.y;
+ 
+ 		// Clip ship position to screen
+ 		if (spx < 32)
+@@ -224,11 +218,11 @@
+ 		int 	px = sx >> 3, py = sy >> 3;
+ 
+ 		// Wait for bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		// Move ship sprite
+-		spr_move(0, spx, spy);
+-		spr_image(0, 65 + joyx[0]);
++		m65_sprite_move(0, spx, spy);
++		lesson_sprite_image(0, LESSON_SPRITE_RAM / 64 + 1 + joystick.x);
+ 
+ 		// Offset of parallax scrolled regions, half in x due
+ 		// to multicolor mode
+@@ -253,8 +247,8 @@
+ 		}
+ 		
+ 		// Set scroll registers
+-		vic.ctrl1 = VIC_CTRL1_DEN | ((py & 7) ^ 7);
+-		vic.ctrl2 = VIC_CTRL2_MCM | ((px & 7) ^ 7);
++		lesson_scroll_y(((py & 7) ^ 7));
++		lesson_scroll_x(((px & 7) ^ 7));
+ 
+ 		// Reduce scroll offset to tile offset
+ 		px >>= 3;
+@@ -281,7 +275,7 @@
+ 			}
+ 
+ 			// Wait for exit of blank area
+-			vic_waitTop();
++			lesson_wait_top();
+ 		}
+ 	}
+ 

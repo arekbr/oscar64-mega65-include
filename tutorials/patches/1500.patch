@@ -1,0 +1,49 @@
+--- a/bitmappixels.c
++++ b/bitmappixels.c
+@@ -1,5 +1,5 @@
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
++#include "native.h"
++#include <mega65/bitmap.h>
+ #include <math.h>
+ #include <string.h>
+ 
+@@ -7,7 +7,7 @@
+ char * const Hires	= (char *)0xe000;
+ 
+ // Place cell color map underneath IO
+-char * const Screen	= (char *)0xd000;
++char * const Screen	= (char *)LESSON_SCREEN;
+ 
+ // Set a single pixel
+ void set(int x, int y)
+@@ -32,11 +32,12 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install trampoline to keep system running with ROM paged out
+-	mmap_trampoline();
++
+ 
+ 	// Page in RAM
+-	mmap_set(MMAP_RAM);
++
+ 
+ 	// Set colors
+ 	memset(Screen, 0x01, 1000);
+@@ -45,11 +46,11 @@
+ 	memset(Hires, 0x00, 8000);
+ 
+ 	// Turn IO space back on
+-	mmap_set(MMAP_NO_ROM);
++
+ 
+ 	// Set hires mode
+-	vic_setmode(VICM_HIRES, Screen, Hires);
+-	vic.color_border = VCOL_WHITE;
++	video_bitmap_set((word)Screen, (word)Hires, 0, false);
++	vic4.color_border = LESSON_WHITE;
+ 
+ 	float	w = 0.0;
+ 	for(;;)

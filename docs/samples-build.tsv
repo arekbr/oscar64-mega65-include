@@ -1,0 +1,69 @@
+source	format	stock	with_include	binary	direct_platform_headers
+samples/fractals/mbfixed.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/fractals/mbhires.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/fractals/mbmulti.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/fractals/mbmulti3d.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/fractals/mbtext.c	prg	ok	ok	identical	-
+samples/fractals/mbzoom.c	prg	ok	ok	identical	c64/vic.h
+samples/games/breakout.c	prg	ok	ok	identical	c64/joystick.h, c64/memmap.h, c64/rasterirq.h, c64/sid.h, c64/sprites.h, c64/vic.h
+samples/games/connectfour.c	prg	ok	ok	identical	c64/charwin.h, c64/joystick.h, c64/memmap.h, c64/rasterirq.h, c64/sid.h, c64/sprites.h, c64/types.h, c64/vic.h
+samples/games/hscrollshmup.c	prg	ok	ok	identical	c64/cia.h, c64/joystick.h, c64/memmap.h, c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/games/lander.c	prg	ok	ok	identical	c64/joystick.h, c64/sprites.h, c64/vic.h
+samples/games/maze3d.c	prg	ok	ok	identical	c64/joystick.h, c64/memmap.h, c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/games/missile.c	prg	ok	ok	identical	c64/cia.h, c64/joystick.h, c64/memmap.h, c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/games/snake.c	prg	ok	ok	identical	c64/joystick.h, c64/vic.h
+samples/hires/bitblit.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/cube3d.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/fractaltree.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/func3d.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/lines.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/polygon.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/qsort.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hires/splitscreen.c	prg	ok	ok	identical	c64/charwin.h, c64/memmap.h, c64/rasterirq.h, c64/vic.h
+samples/hiresmc/floodfill.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hiresmc/func3d.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/hiresmc/paint.c	prg	ok	ok	identical	c64/cia.h, c64/joystick.h, c64/keyboard.h, c64/memmap.h, c64/mouse.h, c64/sprites.h, c64/vic.h
+samples/hiresmc/polygon.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/kernalio/charread.c	prg	ok	ok	identical	c64/kernalio.h
+samples/kernalio/charwrite.c	prg	ok	ok	identical	c64/kernalio.h
+samples/kernalio/diskdir.c	prg	ok	ok	identical	c64/kernalio.h
+samples/kernalio/fileread.c	prg	ok	ok	identical	c64/kernalio.h
+samples/kernalio/filewrite.c	prg	ok	ok	identical	c64/kernalio.h
+samples/kernalio/hiresfload.c	prg	ok	ok	identical	c64/flossiec.h, c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/kernalio/hiresread.c	prg	ok	ok	identical	c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/kernalio/hireswrite.c	prg	ok	ok	identical	c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/memmap/allmem.c	prg	ok	ok	identical	c64/memmap.h
+samples/memmap/charsetcopy.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/memmap/charsetexpand.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/memmap/charsethi.c	prg	ok	ok	identical	c64/vic.h
+samples/memmap/charsetlo.c	prg	ok	ok	identical	c64/vic.h
+samples/memmap/charsetload.c	prg	ok	ok	identical	c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/memmap/easyflash.c	crt	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/easyflash.h, c64/memmap.h, c64/vic.h
+samples/memmap/easyflashcall.cpp	crt	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/easyflash.h, c64/memmap.h, c64/vic.h
+samples/memmap/easyflashlow.c	crt	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/memmap.h, c64/vic.h
+samples/memmap/easyflashreloc.c	crt	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/easyflash.h, c64/memmap.h, c64/vic.h
+samples/memmap/easyflashshared.c	crt	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/easyflash.h, c64/memmap.h, c64/vic.h
+samples/memmap/largemem.c	prg	ok	ok	identical	c64/memmap.h
+samples/memmap/magicdesk.c	crt8	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/memmap.h, c64/vic.h
+samples/memmap/overlay.c	prg	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/memmap/overlaylzo.c	prg	ok	ok	identical	c64/charwin.h, c64/cia.h, c64/kernalio.h, c64/memmap.h, c64/vic.h
+samples/memmap/tsr.c	prg	ok	ok	identical	c64/asm6502.h
+samples/particles/fireworks_hires.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/particles/fireworks_ptr.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/particles/fireworks_stripe.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/rasterirq/autocrawler.c	prg	ok	ok	identical	c64/rasterirq.h, c64/vic.h
+samples/rasterirq/colorbars.c	prg	ok	ok	identical	c64/rasterirq.h, c64/vic.h
+samples/rasterirq/movingbars.c	prg	ok	ok	identical	c64/rasterirq.h, c64/vic.h
+samples/rasterirq/openborder.c	prg	ok	ok	identical	c64/rasterirq.h, c64/vic.h
+samples/rasterirq/textcrawler.c	prg	ok	ok	identical	c64/rasterirq.h, c64/vic.h
+samples/scrolling/bigfont.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/scrolling/cgrid8way.c	prg	ok	ok	identical	c64/joystick.h, c64/memmap.h, c64/vic.h
+samples/scrolling/colorram.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/scrolling/grid2d.c	prg	ok	ok	identical	c64/memmap.h, c64/rasterirq.h, c64/vic.h
+samples/scrolling/tunnel.c	prg	ok	ok	identical	c64/memmap.h, c64/vic.h
+samples/sprites/creditroll.c	prg	ok	ok	identical	c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/sprites/joycontrol.c	prg	ok	ok	identical	c64/joystick.h, c64/sprites.h
+samples/sprites/multiplexer.c	prg	ok	ok	identical	c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/sprites/sprmux32.c	prg	ok	ok	identical	c64/cia.h, c64/memmap.h, c64/rasterirq.h, c64/sprites.h, c64/vic.h
+samples/sprites/sprmux64.c	prg	ok	ok	identical	c64/cia.h, c64/memmap.h, c64/rasterirq.h, c64/vic.h
+samples/stdio/helloworld.c	prg	ok	ok	identical	-

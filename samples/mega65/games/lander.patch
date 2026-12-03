@@ -1,0 +1,65 @@
+--- lander.c
++++ lander.c
+@@ -1,6 +1,7 @@
+-#include <c64/joystick.h>
+-#include <c64/vic.h>
+-#include <c64/sprites.h>
++#include "game_native.h"
++
++#pragma region(main, 0x2080, GAME_SCREEN, , , {code, data, bss, heap, stack})
++
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -10,7 +11,7 @@
+ 
+ // Screen and color ram address
+ 
+-#define Screen ((byte *)0x0400)
++#define Screen ((byte *)GAME_SCREEN)
+ #define Color ((byte *)0xd800)
+ 
+ struct Lander
+@@ -113,7 +114,8 @@
+ 
+ char ExhaustColor[] = {VCOL_YELLOW, VCOL_WHITE, VCOL_ORANGE, VCOL_LT_BLUE};
+ 
+-void lander_move(Lander * lander, sbyte jx, sbyte jy)
++// Keep signed thrust out of the Oscar64 156307c inlined float LUT.
++__noinline void lander_move(Lander * lander, sbyte jx, sbyte jy)
+ {
+ 	lander->px += lander->vx;
+ 	lander->py += lander->vy;
+@@ -249,7 +251,9 @@
+ 
+ 
+ int main(void)
+-{	
++{
++	game_begin_machine();
++	game_text((word)Screen, 0x1000, false);
+ 	// Screen color to black
+ 	vic.color_border = VCOL_BLACK;
+ 	vic.color_back = VCOL_BLACK;
+@@ -257,9 +261,9 @@
+ 	vic.spr_mcolor0 = VCOL_MED_GREY;
+ 	vic.spr_mcolor1 = VCOL_YELLOW;
+ 
+-	memcpy((char *)0x0340, landersprites, 192);
+-
+-	spr_init(Screen);
++	memcpy((char *)0xa000, landersprites, 192);
++
++	game_sprites(0xa000, 13);
+ 
+ 	// Start the game in ready state	
+ 	game_state(GS_READY);
+@@ -271,7 +275,7 @@
+ 		game_loop();
+ 
+ 		// Wait one vsync
+-		vic_waitFrame();
++		m65_raster_wait_frame();
+ 	}
+ 
+ 	// Never reached

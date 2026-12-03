@@ -1,0 +1,68 @@
+--- a/fixpointtab.c
++++ b/fixpointtab.c
+@@ -1,6 +1,6 @@
+ #include <stdio.h>
+ #include <math.h>
+-#include <time.h>
++#include "clock.h"
+ #include <fixmath.h>
+ 
+ static const int FBITS = 12;
+@@ -12,13 +12,11 @@
+ 
+ #pragma align(sqb, 256);
+ 
+-inline unsigned bmul(char x, char y)
++__noinline unsigned bmul(byte x, byte y)
+ {
+-	unsigned x2 = sqb[x], y2 = sqb[y];
+-	if (x > y)
+-		return ((unsigned long)(x2 - sqb[x - y]) + (unsigned long)y2) >> 1;
+-	else
+-		return ((unsigned long)(y2 - sqb[y - x]) + (unsigned long)x2) >> 1;
++	byte difference = x >= y ? x - y : y - x;
++	unsigned long sum = (unsigned long)sqb[x] + sqb[y];
++	return (sum - sqb[difference]) >> 1;
+ }
+ 
+ unsigned lmul(unsigned x, unsigned y)
+@@ -57,6 +55,9 @@
+ 	return (x - 1.0) * (x - 1.0) + y * y;
+ }
+ 
++// Read the initial value at run time to keep the arithmetic in the benchmark.
++static volatile int initial_x = FCONST(1.0);
++
+ int main(void)
+ {
+ 	// Initialize square table
+@@ -64,14 +65,14 @@
+ 		sqb[i] = i * i;
+ 
+ 	// Declare float variables
+-	int	fx = FCONST(1.0), fy = FCONST(0.0);
++	int	fx = initial_x, fy = FCONST(0.0);
+ 
+ 	static const int N = 200;
+ 
+ 	// Float constant for step, N th of the circumference
+ 	static const int	ds = FCONST(2.0 * PI / N);
+ 
+-	clock_t	t0 = clock();
++	unsigned long start = lesson_clock();
+ 
+ 	// Loop N interations
+ 	for(int i=0; i<N; i++)
+@@ -83,10 +84,10 @@
+ 		fx += dx; fy += dy;
+ 	}
+ 
+-	clock_t	t1 = clock();
++	unsigned long ticks = start - lesson_clock();
+ 
+ 	// Print result
+-	printf("V: %6.3f %6.3f  E: %6.3f  T: %5.4f\n", FFLOAT(fx), FFLOAT(fy), ferror(FFLOAT(fx), FFLOAT(fy)), (t1 - t0) / 60.0);
++	printf("V: %6.3f %6.3f  E: %6.3f  T: %lu CIA TICKS\n", FFLOAT(fx), FFLOAT(fy), ferror(FFLOAT(fx), FFLOAT(fy)), ticks);
+ 
+ 	return 0;
+ 

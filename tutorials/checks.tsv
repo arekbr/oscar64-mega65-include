@@ -1,0 +1,97 @@
+id	check	expected
+0010	returns	HELLO WORLD
+0020	console	[MN]{80,}
+0030	counter	native key stops the running long counter
+0040	returns	HELLO WORLD
+0050	returns	HELLO A !
+0060	returns	BLACK(?s:.*?)WHITE(?s:.*?)RED(?s:.*?)GREEN(?s:.*?)YELLOW
+0070	returns	TRY AGAIN
+0100	screen	256 sequential glyphs on a live VIC-IV screen
+0110	screen	expected color index at every cell in native Color RAM
+0200	screen	native cursor moved right on keyboard input
+0300	screen	bordered maze changed on RETURN
+0400	raster	black/white border timed to the raster
+0410	raster	black/white border timed to the raster
+1000	raster	cycling border colors
+1010	raster	border color derived from raster position
+1100	returns	FFF\s*:
+1110	screen	two custom glyphs and the original random cell fill
+1120	screen	native ROM font copied and the character matrix displayed
+1130	screen	embedded compressed binary font and its 64 glyphs
+1140	screen	embedded CharPad font and its 64 glyphs
+1150	screen	original CharPad tiles and per-cell color attributes
+1160	scroll	scroll updates native display memory
+1200	scroll	scroll updates native display memory
+1210	scroll	scroll updates native display memory
+1220	scroll	scroll updates native display memory
+1230	scroll	scroll updates native display memory
+1240	scroll	scroll updates native display memory
+1245	scroll	scroll updates native display memory
+1250	scroll	scroll updates native display memory
+1260	scroll	scroll updates native display memory
+1270	scroll	scroll updates native display memory
+1280	scroll	scroll updates native display memory
+1300	sprite	static sprites
+1310	sprite	moving sprites
+1320	sprite	reflecting sprites
+1330	sprite	colliding sprites
+1340	sprite	fractional sprites
+1350	sprite	sprite gravity
+1360	sprite	bouncing sprites
+1370	sprite	animated sprite frames
+1380	sprite	CharPad sprite artwork
+1400	raster	native VIC-IV raster animation
+1410	raster	native VIC-IV raster animation
+1420	raster	native VIC-IV raster animation
+1425	raster	native VIC-IV raster animation
+1430	raster	native VIC-IV raster animation
+1440	raster	native VIC-IV raster animation
+1450	raster	native VIC-IV raster animation
+1460	scroll	scroll updates native display memory
+1470	scroll	scroll updates native display memory
+1480	scroll	scroll updates native display memory
+1500	bitmap	native VIC-IV bitmap data
+1520	bitmap	native VIC-IV bitmap data
+1530	bitmap	native VIC-IV bitmap data
+1540	bitmap	native VIC-IV bitmap data
+1600	sprite	native joystick moves the original sprite
+1610	sprite	native joystick moves the original sprite
+1620	sprite	native joystick moves the original sprite
+1630	sprite	native joystick moves the original sprite
+1700	mux	sprite multiplexer observes more than eight images
+1710	mux	sprite multiplexer observes more than eight images
+1720	mux	sprite multiplexer observes more than eight images
+1750	mux	sprite multiplexer observes more than eight images
+1800	scroll	scroll updates native display memory
+1810	scroll	scroll updates native display memory
+1820	scroll	scroll updates native display memory
+2000	sid	original SID in the foreground
+2010	sid	original SID from a native raster IRQ
+3000	console	YOU SAID <TAKE>\s+YOU SAID <KEY>
+3010	console	MOVING NORTH
+3020	console	YOU ARE ON AN OPEN STREET, THERE IS A\s+BUILDING TO THE NORTH
+3030	console	YOU ARE ON AN OPEN STREET, THERE IS A\s+BUILDING TO THE NORTH
+3040	console	YOU ARE ON AN OPEN STREET, THERE IS A\s+BUILDING TO THE NORTH
+3050	console	YOU ARE ON AN OPEN STREET, THERE IS A\s+BUILDING TO THE NORTH
+4000	returns	V:\s*1\.104\s+-0\.002\s+E:\s*0\.011\s+T:\s*[1-9][0-9]* CIA TICKS
+4010	returns	V:\s*1\.104\s+0\.017\s+E:\s*0\.011\s+T:\s*[1-9][0-9]* CIA TICKS
+4020	returns	V:\s*1\.104\s+0\.017\s+E:\s*0\.011\s+T:\s*[1-9][0-9]* CIA TICKS
+4030	returns	V:\s*1\.102\s+-0\.015\s+E:\s*0\.011\s+T:\s*[1-9][0-9]* CIA TICKS
+4200	sprite	angle cursor responds to joystick
+4210	sprite	angle cursor responds to joystick
+4220	sprite	angle cursor responds to joystick
+4230	sprite	angle cursor responds to joystick
+4240	sprite	cosine sprite motion
+4250	sprite	cosine sprite motion
+4260	sprite	cosine sprite motion
+4270	sprite	distance cursor responds to joystick
+4280	sprite	distance cursor responds to joystick
+4290	sprite	distance cursor responds to joystick
+4500	returns	ALLOCATED 40000 BYTES
+4510	returns	VERIFIED 50000 BYTES THROUGH MAP
+4520	sid	linked music and font resource regions
+4530	returns	ENTRY INLAY ZERO(?s:.*?)ENTRY INLAY ONE(?s:.*?)ENTRY INLAY TWO(?s:.*?)ENTRY INLAY THREE
+5000	bitmap	native VIC-IV bitmap data
+5010	bitmap	native VIC-IV bitmap data
+5020	bitmap	native VIC-IV bitmap data
+5030	bitmap	native VIC-IV bitmap data

@@ -1,0 +1,6 @@
+source	profile	oracle	runner
+samples/sprites/creditroll.c	native	Całe klatki z oryginalnego fontu, dwa położenia przewijanych wierszy sprite’ów	tests/samples/native_sprites/run.sh
+samples/sprites/joycontrol.c	native	Dwie warstwy oryginalnego misia z tablicy VIC-IV, przejście joysticka i identyczne piksele obu klatek	tests/samples/native_sprites/run.sh
+samples/sprites/multiplexer.c	native	Oryginalny ruch szesnastu cyfr i identyczne piksele wszystkich widocznych sprite’ów w dwóch fazach	tests/samples/native_sprites/run.sh
+samples/sprites/sprmux32.c	native	32 użyte pozycje i zgodność całych klatek w dwóch fazach oryginalnej trajektorii	tests/samples/native_sprites/run.sh
+samples/sprites/sprmux64.c	native	64 użyte pozycje, 8 osobnych rzędów i zgodność całych klatek w dwóch fazach	tests/samples/native_sprites/run.sh

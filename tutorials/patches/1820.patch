@@ -1,0 +1,67 @@
+--- a/tilesbmcolor.c
++++ b/tilesbmcolor.c
+@@ -1,7 +1,7 @@
++#include "native.h"
++#include <mega65/bitmap.h>
+ #include <string.h>
+ #include <stdlib.h>
+-#include <c64/vic.h>
+-#include <c64/memmap.h>
+ #include <oscar.h>
+ #include <conio.h>
+ 
+@@ -12,7 +12,7 @@
+ char * const Hires = (char *)0xe000;
+ 
+ // Color mem address
+-char * const Color = (char *)0xd800;
++char * const Color = (char *)LESSON_COLOR;
+ 
+ // The charpad resource in lz compression, without the need
+ // for binary export
+@@ -102,21 +102,22 @@
+ 
+ int main(void)
+ {
++	lesson_begin();
+ 	// Install memory trampoline to ensure system
+ 	// keeps running when playing with the PLA
+-	mmap_trampoline();
++
+ 
+ 	// Clear screen, prepare color area for multicolor
+-	memset(Color, VCOL_BLACK + 8, 1000);
++	memset(Color, LESSON_BLACK + 8, 1000);
+ 	memset(Screen, 0, 1000);
+ 	memset(Hires, 0, 8000);
+ 
+ 	// Background and border black
+-	vic.color_border = VCOL_MED_GREY;
+-	vic.color_back = VCOL_BLACK;
++	vic4.color_border = LESSON_MED_GREY;
++	vic4.color_back = LESSON_BLACK;
+ 
+ 	// Set VIC to show custom screen with custom charset and multicolor
+-	vic_setmode(VICM_HIRES_MC, Screen, Hires);
++	video_bitmap_set((word)Screen, (word)Hires, 0, true);
+ 
+ 	// Position in pixel
+ 	char mx = 0, my = 0;
+@@ -126,7 +127,7 @@
+ 	for(;;)
+ 	{
+ 		// Check if user pressed key
+-		char ch = getchx();
++		char ch = lesson_getchx();
+ 
+ 		// Set direction based on input
+ 		switch (ch)
+@@ -146,7 +147,7 @@
+ 		}
+ 
+ 		// Wait for raster to reach bottom of screen
+-		vic_waitBottom();
++		lesson_wait_bottom();
+ 
+ 		show(mx, my);
+ 	}
