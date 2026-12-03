@@ -26,10 +26,9 @@ GitHub's source ZIP omits the submodule contents.
 
 ## Build a native PRG
 
-Build the ports and reproduce the checks with
-[Oscar64 8df82b0](https://github.com/drmortalwombat/oscar64/tree/8df82b0cff6755a00fd0cbb5eefcd7a2f1c65e7b)
-and its matching runtime headers. The `upstream/oscar64` submodule supplies
-the original sample sources at revision `156307c`.
+Build with Oscar64 revision `8df82b0` and the compiler's runtime headers
+from that revision. See [compiler compatibility](#compiler-compatibility)
+for the tested setup and optimization notes.
 
 Build the P1 example from this checkout:
 
@@ -59,6 +58,35 @@ It runs until reset. The P6 example returns to BASIC 65.
 Keep ownership of the I/O personality, IRQ masks and DMA registers explicit.
 In particular, an interrupt handler or ROM routine using DMA must not run while
 the caller is preparing and triggering a list.
+
+## Compiler compatibility
+
+- **Compiler and runtime.** The library tests, 68 sample ports, 96 numbered
+  tutorial ports and 13 Showcase programs were checked in Xemu with Oscar64
+  `8df82b0`. Build Oscar64 from that revision and use its matching runtime
+  headers. The `v1.32.273` release binaries predate this revision and the two
+  bytecode fixes below. The `upstream/oscar64` submodule supplies the original
+  sample sources at `156307c`.
+  [Tested Oscar64 source](https://github.com/drmortalwombat/oscar64/tree/8df82b0cff6755a00fd0cbb5eefcd7a2f1c65e7b) ·
+  [Oscar64 v1.32.273 release](https://github.com/drmortalwombat/oscar64/releases/tag/v1.32.273)
+- **Native builds.** Use `-tm=mega65 -tf=prg -n` for BASIC 65 PRGs. The
+  published build scripts use native code generation. Earlier Oscar64
+  revisions had separate bytecode (`-bc`) bugs in startup and inline
+  assembly operand binding. Both fixes are included in `8df82b0`.
+  [Inline assembly fix (#497)](https://github.com/drmortalwombat/oscar64/pull/497) ·
+  [Bytecode startup fix (#498)](https://github.com/drmortalwombat/oscar64/pull/498)
+- **Lesson 4030.** At `-O2`, Oscar64 `8df82b0` can omit the square-table
+  multiplier. The program still starts but reports incorrect values. The
+  tutorial build script caps lesson 4030 at `-O0` automatically. Use
+  `-O0` when compiling that lesson by hand.
+  [Tutorial build instructions](tutorials/README.md#build-and-run)
+- **Optimized custom code.** The library already works around faulty
+  constant evaluation of computed SID addresses and a VIC-IV screen
+  address bounds check. The upstream optimizer PR also covers signed
+  arguments passed to unsigned parameters and certain loops with two
+  array indices. If an optimized build gives unexpected results, compare
+  its output with an `-O0` build and check the expected result in BASIC 65.
+  [Optimizer fixes under review (#499)](https://github.com/drmortalwombat/oscar64/pull/499)
 
 ## Run the tests
 

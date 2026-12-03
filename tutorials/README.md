@@ -25,9 +25,10 @@ xmega65.native -rom /path/to/MEGA65.ROM -prgmode 65 -prg /path/to/prgs/1700.prg
 ```
 
 Append lesson numbers to `build.py` for a smaller build. Pass `--opt 0` to
-inspect a listing without optimization. Lesson 4030 uses `-O0` because
-Oscar64 `8df82b0` can omit the square-table multiplier at `-O2`.
-`--list` reports the pinned sources.
+inspect a listing without optimization. The script always builds lesson 4030
+with `-O0` because Oscar64 `8df82b0` can omit the square-table multiplier at
+`-O2`. Use `-O0` when compiling lesson 4030 by hand. `--list` reports the
+pinned sources. [Compiler compatibility](../README.md#compiler-compatibility)
 
 ## Emulator checks
 
