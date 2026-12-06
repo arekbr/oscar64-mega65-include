@@ -19,7 +19,7 @@ python3 tutorials/build.py upstream/OscarTutorials /path/to/prgs --native-source
 ```
 
 The compiler needs its matching runtime includes. The tested toolchain is
-Oscar64 `8df82b0`, Xemu `40dfef0`, and BASIC 65 ROM 920413. The ROM can be
+Oscar64 `f52a4ff`, Xemu `40dfef0`, and BASIC 65 ROM 920413. The ROM can be
 prepared as described in the [MEGA65 ROM FAQ](https://mega65.org/rom-faq).
 Use a native Xemu launch for any resulting program, for example:
 
@@ -28,10 +28,10 @@ xmega65.native -rom /path/to/MEGA65.ROM -prgmode 65 -prg /path/to/prgs/1700.prg
 ```
 
 Append lesson numbers to `build.py` for a smaller build. Pass `--opt 0` to
-inspect a listing without optimization. The script always builds lesson 4030
-with `-O0` because Oscar64 `8df82b0` can omit the square-table multiplier at
-`-O2`. Use `-O0` when compiling lesson 4030 by hand. `--list` reports the
-pinned sources. [Compiler compatibility](../README.md#compiler-compatibility)
+inspect a listing without optimization. Lesson 4030 printed incorrect values
+at `-O2` with Oscar64 `8df82b0` and `23142fe`. With either revision, build
+lesson 4030 separately with `--opt 0` (`-O0` when compiling by hand).
+`--list` reports the pinned sources. [Compiler compatibility](../README.md#compiler-compatibility)
 
 ## Emulator checks
 

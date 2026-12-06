@@ -15,8 +15,6 @@ UPSTREAM = "a8ec7255f53c8040c875c2058d76128707b8ce31"
 SOURCE_SUFFIXES = {".c", ".cpp"}
 EXPORT_SUFFIXES = SOURCE_SUFFIXES | {".h"}
 NATIVE_SOURCES = ROOT.parent / "native/ports/tutorials/source"
-# Oscar64 8df82b0 can drop the square-table multiplier at O2.
-MAX_OPTIMIZATION = {"4030": 0}
 
 
 def lessons(upstream):
@@ -74,7 +72,6 @@ def export_sources(entry, output):
 def build(compiler, upstream, entry, output, opt, native_sources=False):
     folder, sources = entry
     number = folder.name[:4]
-    opt = min(opt, MAX_OPTIMIZATION.get(number, opt))
     shadow = output / "source" / folder.name
     if native_sources:
         folder = NATIVE_SOURCES / folder.name

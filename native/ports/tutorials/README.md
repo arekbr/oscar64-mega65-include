@@ -17,7 +17,7 @@ python3 tutorials/build.py upstream/OscarTutorials build/tutorial-prgs --native-
 
 Append one or more lesson numbers to build a subset. Generated PRGs load
 in BASIC 65. Lessons with `#embed` resources use the matching files from
-the source submodule. Lesson 4030 builds with `-O0`. See the
+the source submodule. See the
 [tutorial instructions](../../../tutorials/README.md) for running the
 PRGs and the emulator checks.
 

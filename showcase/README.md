@@ -23,7 +23,7 @@ i [96 lekcji OscarTutorials](../tutorials/README.md).
 ## Budowa i odtwarzanie
 
 Użyj Oscar64 z nagłówkami tej samej wersji i Xemu z własnym ROM-em BASIC 65.
-Sprawdzone wersje to Oscar64 `8df82b0`, Xemu `40dfef0` w trybie PAL i BASIC 65 ROM 920413.
+Sprawdzone wersje to Oscar64 `f52a4ff`, Xemu `40dfef0` w trybie PAL i BASIC 65 ROM 920413.
 Z katalogu repozytorium:
 
 ```sh
