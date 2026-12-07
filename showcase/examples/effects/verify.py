@@ -32,18 +32,28 @@ def word_at(conn, address):
 
 
 def layer_phase(conn, screen, row, index, first_tile):
-    address = screen + row * ROW_BYTES + index * 2
-    fine = (-word_at(conn, address)) & 15
-    coarse = word_at(conn, address + 2) - first_tile
+    # One monitor read returns the offset and glyph words together.
+    entry = read_bytes(conn, screen + row * ROW_BYTES + index * 2)
+    fine = (-int.from_bytes(entry[:2], "little")) & 15
+    coarse = int.from_bytes(entry[2:4], "little") - first_tile
     if not 0 <= coarse < 16:
         raise RuntimeError(f"Unexpected RRB glyph index {coarse}.")
     return coarse * 16 + fine
 
 
-def state(conn):
+def displayed_screen(conn):
     screen = word_at(conn, CPU_IO + 0xD060)
     if screen not in (0x4000, 0x5400):
         raise RuntimeError(f"Unexpected VIC-IV screen ${screen:04X}.")
+    return screen
+
+
+def far_phase(conn):
+    return layer_phase(conn, displayed_screen(conn), FAR_ROW, FAR_GOTO, ART_GLYPH + FAR_TILE)
+
+
+def state(conn):
+    screen = displayed_screen(conn)
     far = layer_phase(conn, screen, FAR_ROW, FAR_GOTO, ART_GLYPH + FAR_TILE)
     near = layer_phase(conn, screen, NEAR_ROW, NEAR_GOTO, ART_GLYPH + NEAR_TILE)
     craft = word_at(conn, screen + CRAFT_ROW * ROW_BYTES + CRAFT_GOTO * 2)
@@ -107,10 +117,11 @@ def verify(prg, output):
 
         phase_a, first = snapshot(conn, window, output / "paused_a.png")
 
-        # Wait at least eight mountain pixels before pausing again. Record
-        # the final phase from RAM instead of assuming host timings.
+        # Wait at least eight mountain pixels before pausing again. Poll only
+        # the far layer: a full state() read can skip this six-pixel window.
+        # Record the final phase from RAM instead of assuming host timings.
         xdo("key", "space")
-        wait(lambda: 8 <= (state(conn)[1] - phase_a[1]) % 256 <= 13,
+        wait(lambda: 8 <= (far_phase(conn) - phase_a[1]) % 256 <= 13,
              "movement of both RRB layers", timeout=4)
         phase_b, second = snapshot(conn, window, output / "paused_b.png")
 
