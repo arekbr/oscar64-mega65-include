@@ -100,11 +100,18 @@ def colorram(conn, window, output, labels):
 
 def tunnel(conn, window, output, labels):
     before = memory(conn, SCREEN, 1000)
-    first, second = visuals(window, output)
-    after = memory(conn, SCREEN, 1000)
-    colors = set(second.getdata())
-    expect(before != after and colors == {YELLOW, BLACK},
-           "The black and yellow wall pattern did not scroll.")
+    initial = capture(window, output.with_suffix(".before.png"))
+
+    def scrolled():
+        # The tunnel reverses direction, so a later frame can repeat the first one.
+        if memory(conn, SCREEN, 1000) == before:
+            return None
+        final = capture(window, output.with_suffix(".after.png"))
+        return final if ImageChops.difference(initial, final).getbbox() else None
+
+    final = wait(scrolled, "the tunnel wall mask and the rendered frame to change")
+    expect(set(final.getdata()) == {YELLOW, BLACK},
+           "The scrolled tunnel frame must contain only black and yellow.")
     return "changing tunnel wall mask and matching black/yellow frames"
 
 
